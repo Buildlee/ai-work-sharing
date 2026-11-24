@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 工具与我的工作流 · 分享</title>
+<style>
+  :root{
+    --bg: oklch(0.982 0.002 250);
+    --bg-2: oklch(0.965 0.003 250);
+    --ink: oklch(0.235 0.006 250);
+    --ink-2: oklch(0.445 0.006 250);
+    --ink-3: oklch(0.545 0.005 250);
+    --line: oklch(0.885 0.004 250);
+    --hair: oklch(0.935 0.003 250);
+    --accent: oklch(0.50 0.088 205);
+    --accent-ink: oklch(0.415 0.088 205);
+    --accent-soft: oklch(0.952 0.016 205);
+    --warn: oklch(0.54 0.135 32);
+    --warn-soft: oklch(0.962 0.018 32);
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    --mono: "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    --ease: cubic-bezier(.22,.8,.32,1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg-2); color:var(--ink);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  /* 舞台：固定 1280x720，按视口缩放，投屏 16:9 */
+  .deck{position:fixed; inset:0; display:grid; place-items:center;
+    background:
+      radial-gradient(1200px 720px at 50% 40%, oklch(0.99 0.002 250) 0%, oklch(0.955 0.004 250) 100%);
+  }
+  .stage{
+    position:relative; width:1280px; height:720px; flex:none;
+    background:var(--bg);
+    transform:scale(var(--s, 1)); transform-origin:center center;
+    box-shadow:0 1px 0 oklch(1 0 0 / .6) inset, 0 30px 80px oklch(0.3 0.02 250 / .10);
+    overflow:hidden;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    border:1px solid oklch(0.86 0.005 250);
+  }
+
+  .slide{
+    position:absolute; inset:0; display:none;
+    padding:66px 84px 88px; flex-direction:column; justify-content:center;
+  }
+  .slide.active{display:flex}
+  .slide.top{justify-content:flex-start}
+
+  /* 入场：位移为主，透明度只从 0.12 起，动画不跑也不会看不见 */
+  @keyframes rise{from{opacity:.12; transform:translateY(16px)} to{opacity:1; transform:translateY(0)}}
+  .slide.active .r{animation:rise .62s var(--ease) both; animation-delay:var(--d, 0s)}
+  @media (prefers-reduced-motion: reduce){
+    .slide.active .r{animation:none}
+  }
+
+  /* 排版层级 */
+  .kicker{
+    font-size:13px; letter-spacing:.16em; color:var(--accent-ink);
+    font-weight:600; margin:0 0 26px;
+  }
+  .kicker .dot{
+    display:inline-block; width:7px; height:7px; background:var(--accent);
+    margin-right:10px; vertical-align:2px;
+  }
+  h1{
+    font-size:64px; line-height:1.22; letter-spacing:-.025em; font-weight:660;
+    margin:0 0 26px; text-wrap:balance;
+  }
+  h1 .thin{color:var(--ink-3); font-weight:400}
+  h2{
+    font-size:40px; line-height:1.32; letter-spacing:-.02em; font-weight:630;
+    margin:0 0 14px; text-wrap:balance;
+  }
+  h2.small{font-size:34px}
+  .lead{font-size:20px; line-height:1.8; color:var(--ink-2); margin:0; max-width:900px; text-wrap:pretty}
+  .note{font-size:15px; line-height:1.75; color:var(--ink-3); margin:0}
+  .accent{color:var(--accent-ink)}
+  .warn{color:var(--warn)}
+  .mono{font-family:var(--mono); font-size:15px; letter-spacing:-.01em}
+
+  .rule{height:1px; background:var(--line); border:0; margin:34px 0}
+  .rule.short{width:64px; background:var(--accent); height:2px}
+
+  /* 首页 */
+  .cover{padding:76px 84px 96px}
+  .cover h1{font-size:72px; max-width:900px}
+  .cover .lead{font-size:21px; max-width:640px}
+  .cover .meta{
+    display:flex; gap:34px; margin-top:46px; padding-top:22px;
+    border-top:1px solid var(--line); font-size:14px; color:var(--ink-3);
+  }
+  .cover .meta b{color:var(--ink); font-weight:600}
+  .cover .keys{position:absolute; right:84px; bottom:96px; text-align:right}
+  .cover .keys span{display:block; font-size:12px; color:var(--ink-3); letter-spacing:.1em}
+  .cover .keys kbd{
+    font-family:var(--mono); font-size:12px; color:var(--ink-2);
+    border:1px solid var(--line); padding:2px 7px; margin-left:4px;
+  }
+
+  /* 大论断页 */
+  .statement h2{font-size:54px; max-width:980px; margin:0}
+  .statement .sub{font-size:24px; color:var(--ink-2); margin-top:26px}
+
+  /* 行列表 */
+  .rows{border-top:1px solid var(--line); margin-top:26px}
+  .row{
+    display:grid; grid-template-columns:150px 1fr; gap:34px;
+    padding:19px 0; border-bottom:1px solid var(--hair); align-items:baseline;
+  }
+  .row .lab{font-size:14px; color:var(--ink-3); letter-spacing:.02em}
+  .row .val{font-size:22px; line-height:1.55; font-weight:560; letter-spacing:-.01em}
+  .row .val small{display:block; font-size:14px; color:var(--ink-3); font-weight:400; margin-top:5px; line-height:1.7; letter-spacing:0}
+
+  /* 三栏 */
+  .cols{display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:34px; border-top:1px solid var(--line)}
+  .col{padding:28px 32px 8px 0; border-right:1px solid var(--hair)}
+  .col:last-child{border-right:0}
+  .col h3{font-size:21px; margin:0 0 14px; font-weight:620}
+  .col p{font-size:15px; line-height:1.8; color:var(--ink-2); margin:0 0 12px}
+  .col .tag{font-size:12px; color:var(--accent-ink); letter-spacing:.08em; font-weight:600}
+
+  /* 对照 */
+  .cmp{display:grid; grid-template-columns:1fr 1.15fr; gap:0; margin-top:26px; border-top:1px solid var(--line)}
+  .cmp .side{padding:26px 40px 6px 0}
+  .cmp .side + .side{padding-left:40px; border-left:1px solid var(--hair)}
+  .cmp .h{font-size:12px; letter-spacing:.14em; color:var(--ink-3); margin:0 0 18px; font-weight:600}
+  .cmp .h.now{color:var(--warn)}
+  .cmp .h.after{color:var(--accent-ink)}
+  .quote{
+    font-family:var(--serif); font-size:25px; line-height:1.75; margin:0; color:var(--ink-2);
+  }
+  .quote.bad{color:var(--ink-3)}
+  .quote em{font-style:normal; background:linear-gradient(transparent 68%, var(--warn-soft) 0); padding:0 2px}
+  .stack{list-style:none; padding:0; margin:0}
+  .stack li{font-size:16px; line-height:1.55; padding:9px 0; border-bottom:1px solid var(--hair); display:grid; grid-template-columns:96px 1fr; gap:12px}
+  .stack li:last-child{border-bottom:0}
+  .stack b{font-weight:600; color:var(--ink)}
+  .stack span{color:var(--ink-2)}
+  .fine{font-size:14px; color:var(--ink-3); margin-top:22px; line-height:1.7}
+
+  /* 步骤 */
+  .steps{margin-top:22px; counter-reset:st}
+  .step{display:grid; grid-template-columns:44px 1fr; gap:20px; padding:13px 0; border-bottom:1px solid var(--hair); align-items:baseline}
+  .step:last-child{border-bottom:0}
+  .step .n{
+    font-size:13px; color:var(--accent-ink); font-weight:600; letter-spacing:.04em;
+    padding-top:5px;
+  }
+  .step .t{font-size:19px; font-weight:570; line-height:1.5}
+  .step .t small{display:block; font-size:15px; font-weight:400; color:var(--ink-3); margin-top:4px; line-height:1.7}
+
+  /* 表格 */
+  table{width:100%; border-collapse:collapse; margin-top:26px}
+  th{
+    text-align:left; font-size:12px; letter-spacing:.12em; color:var(--ink-3);
+    font-weight:600; padding:0 16px 12px 0; border-bottom:1px solid var(--line);
+  }
+  td{
+    font-size:16px; line-height:1.6; padding:17px 16px 17px 0;
+    border-bottom:1px solid var(--hair); vertical-align:top; color:var(--ink-2);
+  }
+  td:first-child{color:var(--ink); font-weight:560}
+  td em{font-style:normal; color:var(--ink-3); font-size:14px}
+
+  /* 红线 */
+  .redlines{margin-top:24px}
+  .redline{display:grid; grid-template-columns:12px 1fr; gap:20px; padding:24px 0; border-bottom:1px solid var(--hair); align-items:start}
+  .redline:last-child{border-bottom:0}
+  .redline .m{width:7px; height:7px; background:var(--warn); margin-top:11px}
+  .redline b{font-size:23px; font-weight:580; letter-spacing:-.01em}
+  .redline p{margin:6px 0 0; font-size:15px; line-height:1.7; color:var(--ink-3)}
+
+  /* 模板卡 */
+  .template{
+    margin-top:30px; border:1px solid var(--line); background:var(--bg);
+    padding:8px 34px; max-width:1000px;
+  }
+  .tline{display:grid; grid-template-columns:96px 1fr; gap:24px; align-items:baseline; padding:17px 0; border-bottom:1px solid var(--hair)}
+  .tline:last-child{border-bottom:0}
+  .tline b{font-size:15px; color:var(--accent-ink); font-weight:600}
+  .tline span{font-size:17px; color:var(--ink-3); line-height:1.7}
+
+  /* 收尾 */
+  .end{justify-content:center}
+  .end .big{
+    font-family:var(--serif); font-size:50px; line-height:1.55; letter-spacing:-.01em;
+    max-width:1000px; margin:0;
+  }
+  .end .big span{color:var(--accent-ink)}
+  .end .sig{margin-top:44px; font-size:15px; color:var(--ink-3); letter-spacing:.06em}
+
+  /* 底部 chrome */
+  .chrome{
+    position:absolute; left:84px; right:84px; bottom:34px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12px; color:var(--ink-3); letter-spacing:.06em; pointer-events:none;
+  }
+  .progress{position:absolute; top:0; left:0; right:0; height:2px; background:var(--hair)}
+  .progress .fill{display:block; height:2px; width:0; background:var(--accent); transition:width .5s var(--ease)}
+  .pager{font-variant-numeric:tabular-nums; font-family:var(--mono); font-size:12px}
+
+  @media (max-width:900px){
+    .cover h1{font-size:56px}
+    .statement h2{font-size:42px}
+    h2{font-size:32px}
+  }
+
+  /* 打印：每页一张 16:9 */
+  @media print{
+    @page{size:1280px 720px; margin:0}
+    body{overflow:visible; background:oklch(1 0 0)}
+    .deck{position:static; display:block; background:none}
+    .stage{transform:none; box-shadow:none; width:1280px; height:720px; page-break-after:always}
+    .slide{display:flex !important}
+    .chrome,.progress{display:none}
+    .slide.active .r{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <div class="stage" id="stage">
+
+    <!-- 1 封面 -->
+    <section class="slide cover active" data-nav="封面">
+      <p class="kicker r" style="--d:.05s"><span class="dot"></span>内部分享 · 2026.11</p>
+      <h1 class="r" style="--d:.12s">AI 不是更快的手<br><span class="thin">是更笨的同事</span></h1>
+      <p class="lead r" style="--d:.22s">工具推荐、真实踩坑，以及我每天在用的五步。<br>不讲定义，只讲同一个需求怎么问出两种结果。</p>
+      <div class="meta r" style="--d:.32s">
+        <div><b>22 分钟</b>　讲述</div>
+        <div><b>3 个场景</b>　取数 / 方案 / 旧账</div>
+        <div><b>1 个动作</b>　今晚就能做</div>
+      </div>
+      <div class="keys r" style="--d:.42s">
+        <span>翻页</span>
+        <span style="margin-top:6px"><kbd>←</kbd><kbd>→</kbd><kbd>空格</kbd></span>
+      </div>
+    </section>
+
+    <!-- 2 开场事实 -->
+    <section class="slide" data-nav="开场">
+      <p class="kicker r"><span class="dot"></span>先说一个上周的事</p>
+      <h2 class="r" style="--d:.06s">需求一句话，它回了四十行，<br>第一行就报错</h2>
+      <div class="cmp r" style="--d:.16s">
+        <div class="side">
+          <p class="h now">我的原话 · 27 字</p>
+          <p class="quote bad">「帮我写个<em>统计近 30 天活跃客户</em>的 SQL」</p>
+          <p class="fine">需求真实内容是：近 30 天有交易、且完成实名认证，按渠道拆分。</p>
+        </div>
+        <div class="side">
+          <p class="h after">它给的</p>
+          <p class="quote" style="font-family:var(--sans); font-size:17px; line-height:1.9">
+            表 <span class="mono">dwd_customer_active_daily</span><br>
+            字段 <span class="mono">last_login_time</span><br>
+            分区 <span class="mono">ds</span>
+          </p>
+          <p class="fine"><span class="warn">前缀对，命名风格对，分区字段也对。唯一的问题是：这张表不存在。</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 论断 -->
+    <section class="slide statement" data-nav="论断">
+      <h2 class="r">它错的时候，<br>不比对的难看。</h2>
+      <p class="sub r" style="--d:.14s">它编的东西，比真的还真。</p>
+      <hr class="rule short r" style="--d:.24s; margin-left:0">
+      <p class="note r" style="--d:.3s; max-width:640px">所以今天不聊哪个模型更强。聊的是：为什么同一把工具，<br>有人二十分钟拿到能跑的东西，有人两小时还在改。</p>
+    </section>
+
+    <!-- 4 三个判断 -->
+    <section class="slide top" data-nav="三个判断">
+      <p class="kicker r"><span class="dot"></span>我的三个判断</p>
+      <div class="rows">
+        <div class="row r" style="--d:.06s">
+          <div class="lab">上限与下限</div>
+          <div class="val">工具决定上限，你给的约束决定下限。</div>
+        </div>
+        <div class="row r" style="--d:.14s">
+          <div class="lab">形态</div>
+          <div class="val">别找全能工具，按活的形状选形态。
+            <small>对话、agent、知识库，是三种不同的东西，不是一个东西的三个档位。</small>
+          </div>
+        </div>
+        <div class="row r" style="--d:.22s">
+          <div class="lab">角色</div>
+          <div class="val">它是实习生，不是搜索引擎。
+            <small>交代得越细干得越对；会为了让你满意而编；最后签字的还是你。</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 三类活 -->
+    <section class="slide top" data-nav="三类活">
+      <p class="kicker r"><span class="dot"></span>先分活，再选工具</p>
+      <h2 class="r" style="--d:.05s">三类活，三种形态</h2>
+      <div class="cols r" style="--d:.14s">
+        <div class="col">
+          <p class="tag">想清楚</p>
+          <h3>对话</h3>
+          <p>写一段文字、搭大纲、问一个概念、让它挑错。</p>
+          <p style="color:var(--ink-3)">随时可换，别在一个会话里办三件事。</p>
+        </div>
+        <div class="col">
+          <p class="tag">改文件</p>
+          <h3>Agent</h3>
+          <p>改代码、跑脚本、多文件重构、看报错再改。</p>
+          <p style="color:var(--ink-3)">权限大，只在自己的项目目录里用。</p>
+        </div>
+        <div class="col">
+          <p class="tag">查旧账</p>
+          <h3>知识库</h3>
+          <p>历史方案、口径变更、评审意见、同类项目。</p>
+          <p style="color:var(--ink-3)">要能点回原文，否则不如不用。</p>
+        </div>
+      </div>
+      <p class="fine r" style="--d:.26s">一个工具干所有事，通常三样都干不好。这不是工具的问题，是形态选错了。</p>
+    </section>
+
+    <!-- 6 场景一 对照 -->
+    <section class="slide top" data-nav="场景一对照">
+      <p class="kicker r"><span class="dot"></span>场景一 · 取数写 SQL</p>
+      <h2 class="r" style="--d:.05s">同一张表，两种问法</h2>
+      <div class="cmp r" style="--d:.14s">
+        <div class="side">
+          <p class="h now">原来 · 一句话</p>
+          <p class="quote bad" style="font-size:22px">「帮我写个统计近 30 天活跃客户的 SQL」</p>
+          <p class="fine">结果：编表名、编字段、方言混用，来回改。<br>它不知道退款算不算，也不知道我们跑的是 Hive。</p>
+        </div>
+        <div class="side">
+          <p class="h after">现在 · 五样一起贴</p>
+          <ul class="stack">
+            <li><b>表结构</b><span>show create table，脱敏可以，结构不改</span></li>
+            <li><b>口径</b><span>退款、测试渠道、认证按状态还是时间</span></li>
+            <li><b>方言</b><span>Hive 3.1，能用什么函数，不能用什么</span></li>
+            <li><b>输出</b><span>列名、顺序、粒度、空值怎么显示</span></li>
+            <li><b>脏数据</b><span>哪个渠道有重复，哪个字段有空值</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="fine r" style="--d:.26s">多出来的三百字，全是我本来就知道、只是懒得写的东西。差距不在它，在这三百字。</p>
+    </section>
+
+    <!-- 7 场景一 五样 -->
+    <section class="slide top" data-nav="五样东西">
+      <p class="kicker r"><span class="dot"></span>场景一 · 我固定贴的五样</p>
+      <h2 class="small r" style="--d:.05s">少一样，它就自己编一样</h2>
+      <div class="steps r" style="--d:.13s">
+        <div class="step"><span class="n">一</span><span class="t">表结构<small>字段名、类型、分区字段。表名可以改，结构不能改。</small></span></div>
+        <div class="step"><span class="n">二</span><span class="t">口径<small>活跃怎么算，退款算不算，测试数据算不算。它不会问，只会替你选。</small></span></div>
+        <div class="step"><span class="n">三</span><span class="t">方言与版本<small>Hive 3.1 还是 MySQL 8，日期函数是哪一种。</small></span></div>
+        <div class="step"><span class="n">四</span><span class="t">期望输出<small>列名、顺序、粒度、要不要占比。这是你的验收标准。</small></span></div>
+        <div class="step"><span class="n">五</span><span class="t">已知脏数据<small>重复、空值、没清的测试数据。你不说，它算进去还理直气壮。</small></span></div>
+      </div>
+    </section>
+
+    <!-- 8 场景一 坑 -->
+    <section class="slide top" data-nav="场景一的坑">
+      <p class="kicker r"><span class="dot"></span>场景一 · 坑在哪</p>
+      <h2 class="r" style="--d:.05s">最危险的不是它不会，<br>是它编得像</h2>
+      <div class="rows" style="margin-top:18px">
+        <div class="row r" style="--d:.12s">
+          <div class="lab">编表名字段</div>
+          <div class="val">每个表名、字段，先去元数据搜一遍。<small>搜不到直接打回，不听它解释。</small></div>
+        </div>
+        <div class="row r" style="--d:.18s">
+          <div class="lab">方言混用</div>
+          <div class="val">一半 Hive 一半 MySQL，单行都对，放一起跑不了。</div>
+        </div>
+        <div class="row r" style="--d:.24s">
+          <div class="lab">性能结论</div>
+          <div class="val">它没跑过执行计划，也没看过数据倾斜。<small>只认 explain 和实际耗时。</small></div>
+        </div>
+        <div class="row r" style="--d:.3s">
+          <div class="lab">顺着你说</div>
+          <div class="val"><span class="warn">它不纠正你的假设，它配合你的假设。</span><small>我说「这表应该有 is_deleted 吧」，它就会用上，还加一句已过滤删除数据。</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 场景二 对照 -->
+    <section class="slide top" data-nav="场景二对照">
+      <p class="kicker r"><span class="dot"></span>场景二 · 写实施方案</p>
+      <h2 class="r" style="--d:.05s">从「正确的废话」，到能过评审</h2>
+      <div class="cmp r" style="--d:.14s">
+        <div class="side">
+          <p class="h now">第一版 · 每句都对，每句都没用</p>
+          <p class="quote bad" style="font-size:21px">加强数据治理，提升数据质量，建立长效机制，形成闭环。</p>
+          <p class="fine">评审第一句话一定是：具体做什么。</p>
+        </div>
+        <div class="side">
+          <p class="h after">改后 · 有名字、有数字、有旧账</p>
+          <p class="quote" style="font-size:17px; line-height:1.95; font-family:var(--sans)">
+            客户主数据分散在三个系统，A 与 B 的客户编号规则不一致，每月人工核三万条；上次评审提了四条意见，其中两条是口径问题。
+          </p>
+        </div>
+      </div>
+      <p class="fine r" style="--d:.26s">系统名、数字、评审意见，都是我从工单和会议记录里抄的。它组织不了它不知道的事实。</p>
+    </section>
+
+    <!-- 10 场景二 三步 -->
+    <section class="slide top" data-nav="场景二做法">
+      <p class="kicker r"><span class="dot"></span>场景二 · 三步，不要一步到位</p>
+      <h2 class="small r" style="--d:.05s">先搭骨架，再填肉，最后让它挑刺</h2>
+      <div class="steps r" style="--d:.13s">
+        <div class="step"><span class="n">一</span><span class="t">只要大纲，不要全文<small>「先给我三级大纲，每级不超过八个字，不要写正文。」它给的能用六成，剩下四成自己改。</small></span></div>
+        <div class="step"><span class="n">二</span><span class="t">给一份过得顺的样例<small>去年那份方案脱敏后贴进去：按这个结构和语气写，不要用赋能、闭环这类词。</small></span></div>
+        <div class="step"><span class="n">三</span><span class="t">让它当评审<small>新开会话：「你是评审，挑十个最可能被问的问题，按尖锐程度排序。」它挑的通常就是领导要问的。</small></span></div>
+      </div>
+      <p class="fine r" style="--d:.24s">骨架用 SCQA：情境、冲突、问题、任务。四段各一句，比一千字模板好用。</p>
+    </section>
+
+    <!-- 11 场景二 坑 -->
+    <section class="slide top" data-nav="场景二的坑">
+      <p class="kicker r"><span class="dot"></span>场景二 · 坑在哪</p>
+      <h2 class="r" style="--d:.05s">写方案时，它最容易替你许三个愿</h2>
+      <div class="rows" style="margin-top:16px">
+        <div class="row r" style="--d:.1s">
+          <div class="lab">编文号</div>
+          <div class="val">「依据《XX 数据管理办法》（XX 发〔2024〕XX 号）」<small>格式全对，文件不存在。上会材料必须逐条回查。</small></div>
+        </div>
+        <div class="row r" style="--d:.17s">
+          <div class="lab">承诺工期</div>
+          <div class="val">「预计三个月，分三个阶段推进」<small>它不知道你手上还有几个活，也不知道评审几轮。工期只能你填。</small></div>
+        </div>
+        <div class="row r" style="--d:.24s">
+          <div class="lab">顺着黑话写</div>
+          <div class="val">你说「高质量」，它就写空话。<small>把高质量拆成：评审一次通过、返工不超两次、每个指标有口径说明。</small></div>
+        </div>
+        <div class="row r" style="--d:.31s">
+          <div class="lab">正确的废话</div>
+          <div class="val">不是错，是不可执行。<small>判据：这句话删掉，方案有没有损失。没有损失就删。</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 场景三 -->
+    <section class="slide statement" data-nav="场景三">
+      <p class="kicker r"><span class="dot"></span>场景三 · 翻旧账</p>
+      <h2 class="r" style="max-width:1000px">前两个场景是提效，<br>这个场景是把经验<span class="accent">变成资产</span>。</h2>
+      <p class="sub r" style="--d:.16s; font-size:20px; line-height:1.9; max-width:820px">
+        历史方案、口径文档、评审意见，脱敏后按项目入库。<br>
+        问：这个指标的口径什么时候改的，谁提的，最后怎么定的。
+      </p>
+      <p class="fine r" style="--d:.26s">前面两个你不做，最多慢一点；这个你不做，人一走，经验就没了。</p>
+    </section>
+
+    <!-- 13 场景三 坑 -->
+    <section class="slide top" data-nav="场景三的坑">
+      <p class="kicker r"><span class="dot"></span>场景三 · 坑在哪</p>
+      <h2 class="r" style="--d:.05s">检索不到时，它不告诉你没有</h2>
+      <div class="rows" style="margin-top:16px">
+        <div class="row r" style="--d:.1s">
+          <div class="lab">泄密</div>
+          <div class="val">生产数据、客户名单、真实表结构，不上公网模型。<small>贴之前问自己：这段出现在别人屏幕上，我能不能解释。</small></div>
+        </div>
+        <div class="row r" style="--d:.17s">
+          <div class="lab">知识库过期</div>
+          <div class="val">去年入库，今年口径改了，它还在按去年的答。<small>知识库要有人维护，这件事没有捷径。</small></div>
+        </div>
+        <div class="row r" style="--d:.24s">
+          <div class="lab">编出处</div>
+          <div class="val"><span class="warn">它会给你三条原因，两条真的一条推的。</span><small>我现在一律要求文件名加原文段落，给不出的一律不用。</small></div>
+        </div>
+        <div class="row r" style="--d:.31s">
+          <div class="lab">权限</div>
+          <div class="val">能读全盘的 agent，也能删全盘的文件。<small>只给项目目录，不给家目录，更不给生产机。</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 工具表 -->
+    <section class="slide top" data-nav="工具清单">
+      <p class="kicker r"><span class="dot"></span>按活的形状选，不按品牌选</p>
+      <h2 class="small r" style="--d:.05s">我只推荐用过两周以上的</h2>
+      <table class="r" style="--d:.13s">
+        <thead>
+          <tr><th style="width:24%">活的形状</th><th style="width:30%">我先用</th><th style="width:24%">备选</th><th>什么时候换</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>问清楚、写文字</td>
+            <td>DeepSeek、Kimi</td>
+            <td>豆包、通义千问</td>
+            <td><em>排队或限流时换，不纠结谁更强</em></td>
+          </tr>
+          <tr>
+            <td>改代码、跑脚本</td>
+            <td>Cursor、Trae</td>
+            <td>Claude Code、Codex CLI</td>
+            <td><em>多文件、要跑测试时走命令行</em></td>
+          </tr>
+          <tr>
+            <td>查历史资料</td>
+            <td>NotebookLM（公开）</td>
+            <td>ima、本地文件夹</td>
+            <td><em>涉密资料只在本地，不上云</em></td>
+          </tr>
+          <tr>
+            <td>固定流程自动化</td>
+            <td>Dify、Coze</td>
+            <td>自己写脚本</td>
+            <td><em>只有每周都重复的流程才值得搭</em></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="fine r" style="--d:.26s">以公司允许清单为准。海外模型只在明确允许、且内容不涉密时用，这条没有例外。</p>
+    </section>
+
+    <!-- 15 流水线 -->
+    <section class="slide top" data-nav="五步流水线">
+      <p class="kicker r"><span class="dot"></span>我的日常流水线</p>
+      <h2 class="small r" style="--d:.05s">每天在用的五步，每一步都省过时间</h2>
+      <div class="steps r" style="--d:.13s">
+        <div class="step"><span class="n">一</span><span class="t">先写验收标准<small>不是先写需求，是先想清楚什么算对。多花两分钟，省后面半小时。</small></span></div>
+        <div class="step"><span class="n">二</span><span class="t">给三样背景<small>表结构或往期材料、口径、限制条件。</small></span></div>
+        <div class="step"><span class="n">三</span><span class="t">让它先反问我三个问题<small>它问的往往就是我漏掉的口径；问不出来，说明背景它没读懂。</small></span></div>
+        <div class="step"><span class="n">四</span><span class="t">拿初稿做减法<small>套话、总结段、注意事项，先删一半，再看逻辑通不通。</small></span></div>
+        <div class="step"><span class="n">五</span><span class="t">换个模型挑错<small>同一个模型护着自己的上一版，换一个更容易发现问题。<br>五步之外再加一条：把可复用的提示词和踩坑记录写进文档，聊天记录三个月后翻不到。</small></span></div>
+      </div>
+    </section>
+
+    <!-- 16 红线 -->
+    <section class="slide top" data-nav="四条红线">
+      <p class="kicker r"><span class="dot"></span>什么情况下不能用</p>
+      <h2 class="small r" style="--d:.05s">四条红线，一条都别破</h2>
+      <div class="redlines r" style="--d:.13s">
+        <div class="redline"><span class="m"></span><div><b>生产数据不出内网</b><p>要分析就脱敏、抽样、改字段名。这条没有「就这一次」。</p></div></div>
+        <div class="redline"><span class="m"></span><div><b>编造的字段、表名、文号，一律回查</b><p>SQL 先在测试库跑，方案里的文件号逐条对。它编得越像，你越要查。</p></div></div>
+        <div class="redline"><span class="m"></span><div><b>口径人来定</b><p>它可以给三个候选，可以算影响范围，但选哪个、怎么跟业务解释，人签字。</p></div></div>
+        <div class="redline"><span class="m"></span><div><b>性能和容量结论必须实测</b><p>它没跑过执行计划，没见过凌晨三点的跑批。这类结论只认实测。</p></div></div>
+      </div>
+    </section>
+
+    <!-- 17 今晚四行 -->
+    <section class="slide top" data-nav="今晚四行">
+      <p class="kicker r"><span class="dot"></span>今晚就能做的一件事</p>
+      <h2 class="small r" style="--d:.05s">打开你最烦的那个需求，先写四行</h2>
+      <div class="template r" style="--d:.14s">
+        <div class="tline"><b>目标</b><span>我要它产出什么，给谁看</span></div>
+        <div class="tline"><b>背景</b><span>它不知道、但必须知道的三件事</span></div>
+        <div class="tline"><b>限制</b><span>格式、口径、不能碰的东西</span></div>
+        <div class="tline"><b>验收</b><span>什么算对，什么算不能用</span></div>
+      </div>
+      <p class="fine r" style="--d:.26s">四行写完再发给它，然后对比第一版比你以前的问法好多少。二十分钟，做完就知道自己缺的是工具还是信息。</p>
+    </section>
+
+    <!-- 18 收尾 -->
+    <section class="slide end" data-nav="收尾">
+      <p class="kicker r"><span class="dot"></span>最后一句</p>
+      <p class="big r" style="--d:.08s">AI 不会让你变强，<br>它只会把你原来的思路<span>放大</span>。</p>
+      <p class="note r" style="--d:.2s; margin-top:26px">思路清楚的人，用它更快；思路含糊的人，用它更快地含糊。</p>
+      <p class="sig r" style="--d:.3s">谢谢，剩下的时间提问。</p>
+    </section>
+
+    <!-- chrome -->
+    <div class="chrome">
+      <span>AI 工具与我的工作流</span>
+      <span class="pager"><span id="cur">01</span> / <span id="total">18</span></span>
+    </div>
+    <div class="progress"><i class="fill" id="fill"></i></div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var cur = document.getElementById('cur');
+  var total = document.getElementById('total');
+  var fill = document.getElementById('fill');
+  var i = 0;
+  var lock = false;
+
+  total.textContent = String(slides.length).padStart(2, '0');
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.setProperty('--s', s);
+  }
+
+  function show(n, push){
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === i && slides[i].classList.contains('active')) return;
+    slides[i].classList.remove('active');
+    i = n;
+    var el = slides[i];
+    // 重启动画：先移除再强制回流
+    el.classList.remove('active');
+    void el.offsetWidth;
+    el.classList.add('active');
+    cur.textContent = pad(i + 1);
+    fill.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (push) {
+      try { history.replaceState(null, '', '#' + (i + 1)); } catch(e){}
+    }
+    document.title = (i + 1) + '/' + slides.length + ' · ' + (el.getAttribute('data-nav') || '分享');
+  }
+
+  function next(){ if (i < slides.length - 1) show(i + 1, true); }
+  function prev(){ if (i > 0) show(i - 1, true); }
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      e.preventDefault(); next();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault(); prev();
+    } else if (k === 'Home') { e.preventDefault(); show(0, true); }
+    else if (k === 'End') { e.preventDefault(); show(slides.length - 1, true); }
+  });
+
+  // 触屏：左右滑
+  var x0 = null, y0 = null;
+  window.addEventListener('touchstart', function(e){
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? next() : prev(); }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  window.addEventListener('resize', fit);
+
+  // 初始页：支持 #3 直达
+  var h = parseInt((location.hash || '').replace('#', ''), 10);
+  if (!isNaN(h) && h >= 1 && h <= slides.length) i = h - 1;
+  slides.forEach(function(s, k){ s.classList.toggle('active', k === i); });
+  cur.textContent = pad(i + 1);
+  fill.style.width = ((i + 1) / slides.length * 100) + '%';
+  fit();
+})();
+</script>
+</body>
+</html>

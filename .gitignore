@@ -1,0 +1,14 @@
+# 系统与编辑器产生的垃圾文件
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Office / WPS 打开文档时的锁文件与临时文件
+~$*
+*.tmp
+
+# 本地验证与预览产物（放 work/ 或自行忽略，不进仓）
+_*.html
+*.log
