@@ -220,6 +220,18 @@ table.tbl td.mono{font-family:var(--font-mono);font-size:11.5px}
 #lb-close{position:absolute;top:6px;right:8px;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink);font-size:12px;padding:2px 10px;cursor:pointer}
 .figcap{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
 svg text{font-family:var(--font-sans)}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  #hint,#progress,#overview,#presenter,#lightbox{display:none!important}
+  html,body{overflow:visible;height:auto;background:#fff}
+  body::after{display:none}
+  #deck{position:static;display:block;padding:0!important}
+  #stage{transform:none!important;width:1000px;height:auto;margin:0 auto}
+  .slide{display:none!important;position:static;animation:none!important;padding:18px 22px 22px;height:auto}
+  .slide:nth-of-type(18){display:flex!important}
+  .s-body{flex:none}
+  .grow{flex:none}
+}
 </style>
 </head>
 <body>
@@ -237,6 +249,11 @@ svg text{font-family:var(--font-sans)}
         <span class="chip"><b>不需要电力专业背景</b>：以熟悉的日常业务为背景</span>
         <span class="chip">业务背景：国网常见可研 / 方案 / 公文</span>
         <span class="chip">单文件离线放映</span>
+      </div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+        <div class="stat"><div class="n">22<small>页</small></div><div class="l">内容页·含现场演示</div></div>
+        <div class="stat"><div class="n">14<small>张</small></div><div class="l">提示词卡·一键复制</div></div>
+        <div class="stat"><div class="n">4<small>个</small></div><div class="l">上手场景·带验收动作</div></div>
       </div>
       <div class="quote" style="margin-top:20px">AI 不替签字的人负责，它替签字之前那段重复劳动省力。<span class="who">定位：不讲模型原理，讲上手动作</span></div>
     </div>
@@ -287,9 +304,6 @@ svg text{font-family:var(--font-sans)}
           </tbody>
         </table>
         <p class="src">生态变化快：本页名单只是培训时点快照；日常以第 21 页按月更新的选型矩阵为准。</p>
-        <table style="display:none"><tbody>
-          </tbody>
-        </table>
       </div>
       <div class="col">
         <div class="card dark grow">
@@ -351,8 +365,6 @@ svg text{font-family:var(--font-sans)}
         <p style="margin-top:6px;font-size:12.5px">四个流程都带验收动作，不只给“怎么问”，还给“怎么算过关”。</p>
         <p style="margin-top:6px;font-size:12.5px">提示词编号 P1–P14 全课统一，速查表按编号索引。</p>
         <p style="margin-top:6px;font-size:12.5px">示例可换成本单位材料：结构才是资产。</p>
-        <ul style="display:none">
-        </ul>
       </div>
     </div>
   </div>
@@ -909,7 +921,8 @@ End Sub
         </div>
         <div class="card accent"><div class="cap"><span>人的对应动作</span><span class="r">HUMAN</span></div>
           <p>抽查三条出处是否真能打开；“待核实”清单逐条销号后才签字。<b>挂起不是失败，混进正文才是事故</b>。</p>
-        <p style="margin-top:6px;font-size:12.5px">抽查记录留一行：日期／抽查条目／结果；与证据账同放共享目录。</p></div>
+        <p style="margin-top:6px;font-size:12.5px">抽查记录留一行：日期／抽查条目／结果；与证据账同放共享目录。</p>
+        <p style="margin-top:6px;font-size:12.5px">证据账示例：决策＝采用 86.4 MW／理由＝调度口径／证据＝负荷表 Sheet1 B7／结果＝已核。</p></div>
         <div class="chips"><span class="chip">证据账四列：决策／理由／证据指针／结果</span><span class="chip hot">指针＝可打开的路径或页码</span></div>
         
       </div>
@@ -1003,7 +1016,7 @@ End Sub
       </div>
       <div class="col">
         <div class="card grow">
-          <div class="cap"><span>换窗纪律 · 四条</span><span class="r">RULES</span></div>
+          <div class="cap"><span>换窗纪律 · 七条</span><span class="r">RULES</span></div>
           <ul>
             <li><b>一任务一窗</b>：可研、方案、公文各开各的，不混聊。</li>
             <li><b>换项目必换窗</b>：旧项目的口径是污染源，不是资产。</li>
@@ -1131,13 +1144,12 @@ End Sub
       <div class="col">
         <div class="card grow">
           <div class="cap"><span>十秒动作 · 四步</span><span class="r">10s</span></div>
-          <div class="steps vsteps">
+          <div class="steps vsteps compact">
             <div class="step"><div class="nb">1</div><h4>换代号</h4><p>单位→“甲单位”，项目→“A 项目”；全文一致，别混用。</p></div>
             <div class="step"><div class="nb">2</div><h4>改区间</h4><p>精确数字改区间或示例值，并注明“示例数据”。</p></div>
             <div class="step"><div class="nb">3</div><h4>删标识</h4><p>删文号、印章、签名、水印、页眉单位名；截图先裁边。</p></div>
             <div class="step"><div class="nb">4</div><h4>看渠道</h4><p>公网网页 / 个人 API / 内网私有化，三类渠道三套允许清单。</p></div>
           </div>
-          <p style="margin-top:6px;font-size:12px">十秒做完仍拿不准：按敏感处理，走内网渠道或先问保密员。</p>
         </div>
         <div class="chips"><span class="chip hot">脱敏稿与原件分目录存放</span><span class="chip">映射表只留本地，不进对话</span><span class="chip">对外引用 AI 产出前再核一次密级</span></div>
       </div>
