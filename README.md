@@ -3,7 +3,17 @@
 记录「用 AI 工具做数据开发、实施方案编写」内部分享的想法和迭代过程。
 目标不是一次性讲完，而是每轮迭代留档，能看出版本之间的差异和理由。
 
-## 当前版本 v2.1
+## 当前版本 v3.0
+
+[把 AI 用成顺手的干活工具 · 30 分钟实操培训](share/v3.0/index.html)。22 页，内含逐页要点、14 张一键复制提示词卡、3 幅内联 SVG 梗图与现场演示流程；ESC 总览、P 键 30 分钟计时演讲者模式、第 18 页支持单独打印。下载 HTML 后可离线播放。交付说明见 [docs/v3.0/交付说明.md](docs/v3.0/交付说明.md)。
+
+## 制作工具
+
+- 编写与迭代：Ekko Agent（Ekko Studio / Hermes 运行时，provider ekkostudio，模型 qwen4-max），含独立子会话评审。
+- 版式参照：guizang-design kraft-paper（本仓库 v2.1）；资料经 GitHub CLI 与公开报道核实（国网光明电力大模型、FairyReport、-bid-analysis、ProposalLLM、pstack、mattpocock/skills）。
+- 版本管理：每次修改单独 git 提交并推送 GitHub，流水见 CHANGELOG.md。
+
+## 历史版本 v2.1
 
 [白纸开工 · 我和 AI 合写一份客户方案](share/v2.1/index.html)。13 页，内含逐页讲稿和可重播的 JSON 格式化动画。下载 HTML 后可离线播放，按 P 进入演讲者模式。
 
