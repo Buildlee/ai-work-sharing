@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="kraft-paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 AI 用成顺手的干活工具 · 30 分钟实操培训</title>
+<style>
+:root{
+  --paper:#eedfc7; --paper-2:#e6d5ba; --paper-3:#dfccb0;
+  --ink:#2a1e13; --muted:#755f49; --body:#493c2f; --secondary:#5b4e3f;
+  --accent:#9b5a2e; --accent-ink:#804212; --accent-soft:#d5b58f;
+  --line:#bfb09b; --line-strong:#8f816f; --line-subtle:#d4c5af;
+  --ok:#4a6b3a; --warn:#8a3b2a;
+  --font-display:'Source Serif 4','Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',serif;
+  --font-serif:'Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',Georgia,serif;
+  --font-sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','Cascadia Mono','Consolas','Noto Sans SC',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--paper); color:var(--body); font-family:var(--font-sans);
+  background-image:
+    radial-gradient(rgba(42,30,19,.055) 1px, transparent 1.1px),
+    linear-gradient(180deg, rgba(255,252,244,.5), rgba(223,204,176,.35));
+  background-size:22px 22px, 100% 100%;
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  background:radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(90,66,40,.14) 100%);}
+#deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:34px 52px 44px;display:none;flex-direction:column;
+  background:transparent;}
+.slide.on{display:flex;animation:slidein .45s cubic-bezier(.22,1,.36,1)}
+@keyframes slidein{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+body.static .slide.on{animation:none}
+/* 刊头 */
+.chrome{display:flex;align-items:baseline;justify-content:space-between;
+  border-bottom:2px solid var(--ink);padding-bottom:7px;margin-bottom:4px;position:relative}
+.chrome::after{content:"";position:absolute;left:0;right:0;bottom:-5px;border-bottom:1px solid var(--line-strong)}
+.chrome .sec{font-family:var(--font-serif);font-size:13px;letter-spacing:.14em;color:var(--secondary)}
+.chrome .sec b{color:var(--accent-ink);font-weight:700}
+.chrome .pg{font-family:var(--font-mono);font-size:13px;color:var(--muted);letter-spacing:.1em}
+.s-head{margin:18px 0 12px}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent-ink);font-weight:700;margin-bottom:6px}
+h1{font-family:var(--font-display);font-weight:900;color:var(--ink);font-size:64px;line-height:1.12;letter-spacing:.01em}
+h2{font-family:var(--font-display);font-weight:800;color:var(--ink);font-size:34px;line-height:1.22}
+h2 .thin{font-weight:400;color:var(--muted)}
+.lead{font-family:var(--font-serif);font-size:17.5px;line-height:1.65;color:var(--secondary);margin-top:7px}
+.lead b{color:var(--accent-ink)}
+.s-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:14px;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g2w{display:grid;grid-template-columns:5fr 7fr;gap:12px}
+.g2w2{display:grid;grid-template-columns:7fr 5fr;gap:12px}
+.grow{flex:1;min-height:0}
+.g2.grow,.g3.grow,.g2w.grow,.g2w2.grow{grid-auto-rows:1fr}
+/* 卡片 */
+.card{border:1px solid var(--line-strong);background:rgba(255,250,240,.42);padding:12px 14px 13px;position:relative;min-width:0}
+.card .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:11.5px;letter-spacing:.14em;color:var(--muted);border-bottom:1px solid var(--line-subtle);
+  padding-bottom:5px;margin-bottom:7px;font-weight:700}
+.card .cap .r{font-family:var(--font-mono);letter-spacing:.05em;color:var(--accent-ink)}
+.card h3{font-family:var(--font-serif);font-size:16.5px;color:var(--ink);line-height:1.35;margin-bottom:5px}
+.card p, .card li{font-size:13.8px;line-height:1.7;color:var(--body)}
+.card ul{list-style:none}
+.card ul li{padding-left:14px;position:relative;margin-bottom:3px}
+.card ul li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;background:var(--accent);transform:rotate(45deg)}
+.card ul li b{color:var(--ink)}
+.card .src{margin-top:6px;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:5px;line-height:1.5}
+.card.dark{background:var(--ink);border-color:var(--ink)}
+.card.dark h3,.card.dark p,.card.dark li{color:#efe4cf}
+.card.dark .cap{color:#c9b795;border-color:#5b4e3f}
+.card.dark ul li::before{background:var(--accent-soft)}
+.card.accent{border-color:var(--accent);border-width:1.5px}
+.card.accent .cap{color:var(--accent-ink)}
+/* 标签 /  chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line-strong);background:rgba(255,250,240,.5);font-size:12.5px;
+  padding:4px 10px;color:var(--secondary);line-height:1.5}
+.chip b{color:var(--accent-ink)}
+.chip.hot{border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+/* 数字 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{border-top:2px solid var(--ink);padding-top:6px}
+.stat .n{font-family:var(--font-display);font-size:36px;font-weight:900;color:var(--accent-ink);line-height:1.1}
+.stat .n small{font-size:16px;font-weight:700}
+.stat .l{font-size:12px;color:var(--secondary);line-height:1.5;margin-top:3px}
+.stat .s{font-size:10.5px;color:var(--muted);margin-top:2px}
+/* 步骤 */
+.steps{display:flex;gap:0;counter-reset:st}
+.step{flex:1;position:relative;padding:10px 12px 10px 14px;border:1px solid var(--line-strong);border-left:none;background:rgba(255,250,240,.42)}
+.step:first-child{border-left:1px solid var(--line-strong)}
+.step .nb{font-family:var(--font-display);font-size:22px;font-weight:900;color:var(--accent);line-height:1}
+.step h4{font-family:var(--font-serif);font-size:14.5px;color:var(--ink);margin:3px 0 3px}
+.step p{font-size:12.8px;line-height:1.6;color:var(--body)}
+.step::after{content:"";position:absolute;right:-7px;top:50%;width:12px;height:12px;border-top:1.5px solid var(--accent);border-right:1.5px solid var(--accent);transform:translateY(-50%) rotate(45deg);z-index:2;background:transparent}
+.step:last-child::after{display:none}
+.steps.vsteps{flex-direction:column;gap:6px}
+.steps.vsteps .step{border-left:1px solid var(--line-strong);padding:8px 12px 8px 14px}
+.steps.vsteps .step + .step{border-top:none}
+.steps.vsteps .step::after{display:none}
+.steps.vsteps.compact .step{padding:6px 12px 6px 14px}
+.steps.vsteps.compact .nb{font-size:16px}
+/* 表格：三线表 */
+table.tbl{width:100%;border-collapse:collapse;font-size:13.2px;line-height:1.55}
+table.tbl thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);
+  font-family:var(--font-serif);font-size:13.2px;color:var(--ink);text-align:left;padding:6px 8px;font-weight:700}
+table.tbl tbody td{border-bottom:1px solid var(--line-subtle);padding:6px 8px;vertical-align:top;color:var(--body)}
+table.tbl tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+table.tbl td b{color:var(--ink)}
+table.tbl td .no{color:var(--warn);font-weight:700}
+table.tbl td .yes{color:var(--ok);font-weight:700}
+table.tbl td.mono{font-family:var(--font-mono);font-size:11.5px}
+/* 提示词卡 */
+.prompt{border:1px solid var(--line-strong);border-left:4px solid var(--accent);background:rgba(255,250,240,.55);padding:10px 12px 11px;position:relative;min-width:0}
+.prompt .p-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.prompt .p-cap .t{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--accent-ink)}
+.prompt .p-cap .t span{color:var(--muted);font-weight:400;letter-spacing:.02em}
+.p-body{font-family:var(--font-mono);font-size:12.8px;line-height:1.72;color:var(--body);white-space:pre-wrap;word-break:break-all}
+.copy-btn{flex:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:11px;
+  padding:2.5px 10px;cursor:pointer;font-family:var(--font-sans);letter-spacing:.08em;line-height:1.5}
+.copy-btn:hover{background:var(--accent-ink)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok)}
+/* 引语 */
+.quote{border-left:4px solid var(--ink);padding:7px 12px;font-family:var(--font-serif);font-size:16px;line-height:1.6;color:var(--ink);background:rgba(255,250,240,.4)}
+.quote .who{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;font-family:var(--font-sans)}
+/* 对话复原（可放大“截图”） */
+.chat{border:1px solid var(--line-strong);background:#f6ecd9;padding:10px 12px;font-size:13.2px;line-height:1.65}
+.chat .c-cap{font-size:10.5px;letter-spacing:.12em;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between}
+.chat{display:flex;flex-direction:column}
+.chat .c-cap{flex:none}
+.chat .msg{margin-bottom:8px;display:flex;gap:7px;flex:1 0 auto}
+.chat .msg .who{flex:none;font-size:10.5px;font-weight:700;padding:1px 6px;height:fit-content;margin-top:2px;letter-spacing:.06em}
+.chat .msg.u .who{background:var(--ink);color:#efe4cf}
+.chat .msg.a .who{background:var(--accent-soft);color:var(--accent-ink)}
+.chat .msg .tx{color:var(--body)}
+.chat .msg .tx .bad{background:rgba(138,59,42,.14);color:var(--warn);font-weight:700;padding:0 2px}
+.chat .msg .tx .good{background:rgba(74,107,58,.14);color:var(--ok);font-weight:700;padding:0 2px}
+.zoomable{cursor:zoom-in;position:relative}
+.zoomable::after{content:"⤢ 点击放大";position:absolute;right:6px;bottom:5px;font-size:10px;color:var(--muted);
+  background:rgba(238,223,199,.85);padding:1px 6px;border:1px solid var(--line-subtle);opacity:0;transition:opacity .15s}
+.zoomable:hover::after{opacity:1}
+/* 代码 */
+.code{border:1px solid var(--line-strong);background:#2a1e13;color:#efe4cf;padding:8px 10px;position:relative}
+.code .c-cap{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.1em;color:#c9b795;margin-bottom:5px}
+.code pre{font-family:var(--font-mono);font-size:12.2px;line-height:1.65;white-space:pre-wrap;word-break:break-all;color:#efe4cf}
+.code .copy-btn{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink)}
+.code .copy-btn.done{background:#7d9b6a;border-color:#7d9b6a;color:#fff}
+/* 红线 */
+.redline{border:1.5px solid var(--warn);background:rgba(138,59,42,.07);padding:9px 12px}
+.redline h3{font-family:var(--font-serif);color:var(--warn);font-size:16px;margin-bottom:5px}
+.redline li{font-size:12.5px;line-height:1.6;color:var(--body);margin-left:16px;margin-bottom:2px}
+.redline li b{color:var(--warn)}
+/* 口诀 */
+.motto{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--ink);line-height:1.7;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:8px 4px;text-align:center}
+.motto em{font-style:normal;color:var(--accent-ink)}
+/* 时间轴 */
+.tline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:2px solid var(--ink);padding-top:0}
+.tl{padding:8px 10px 6px;border-left:1px solid var(--line);position:relative}
+.tl:first-child{border-left:none}
+.tl::before{content:"";position:absolute;top:-6px;left:10px;width:9px;height:9px;background:var(--accent);transform:rotate(45deg)}
+.tl .y{font-family:var(--font-display);font-size:21px;font-weight:900;color:var(--accent-ink)}
+.tl h4{font-size:13.5px;color:var(--ink);font-family:var(--font-serif);margin:2px 0 3px}
+.tl p{font-size:12.2px;line-height:1.6;color:var(--body)}
+/* 页脚 */
+.s-foot{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;display:flex;justify-content:space-between;gap:14px;
+  font-size:11.5px;color:var(--muted);line-height:1.5}
+.s-foot .k{color:var(--accent-ink);font-weight:700}
+/* 控制条 */
+#hint{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:7px 12px;background:linear-gradient(0deg, rgba(223,204,176,.92), rgba(223,204,176,.65));
+  border-top:1px solid var(--line);font-size:11.5px;color:var(--secondary)}
+#hint .ppt-key{font-family:var(--font-mono);border:1px solid var(--line-strong);background:rgba(255,250,240,.6);padding:0 5px;font-size:10.5px;color:var(--ink)}
+#hint button{border:1px solid var(--line-strong);background:rgba(255,250,240,.6);color:var(--secondary);font-size:11px;padding:2px 9px;cursor:pointer;font-family:var(--font-sans)}
+#hint button:hover{border-color:var(--accent);color:var(--accent-ink)}
+#hint .sep{color:var(--line-strong)}
+#progress{position:fixed;left:0;bottom:31px;height:3px;background:var(--accent);z-index:51;width:0;transition:width .3s}
+/* 总览 */
+#overview{position:fixed;inset:0;z-index:70;background:rgba(42,30,19,.9);display:none;overflow:auto;padding:34px 40px 46px}
+#overview.on{display:block}
+#overview h5{color:#efe4cf;font-family:var(--font-serif);font-size:17px;letter-spacing:.14em;margin-bottom:14px;display:flex;justify-content:space-between}
+#overview h5 span{font-size:12px;color:#c9b795;letter-spacing:.05em}
+#ovgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.ovtile{cursor:pointer;border:1px solid #5b4e3f;background:var(--paper);position:relative;transition:transform .12s}
+.ovtile:hover{transform:translateY(-3px);border-color:var(--accent-soft)}
+.ovtile.cur{outline:2.5px solid var(--accent-soft)}
+.ovtile .win{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none}
+.ovtile .win .slide{display:flex!important;position:absolute;inset:0;animation:none!important;transform-origin:top left}
+.ovtile .lb{display:flex;justify-content:space-between;gap:6px;padding:4px 7px;font-size:10.5px;color:var(--secondary);border-top:1px solid var(--line);background:var(--paper-2)}
+.ovtile .lb b{color:var(--accent-ink);font-family:var(--font-mono)}
+/* 演讲者 */
+#presenter{position:fixed;top:0;right:0;bottom:0;width:348px;z-index:55;background:var(--paper-2);
+  border-left:2px solid var(--ink);display:none;flex-direction:column;padding:16px 16px 12px;gap:10px;overflow:auto}
+#presenter.on{display:flex}
+#presenter .p-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+#presenter .p-top b{font-family:var(--font-serif);font-size:14px;letter-spacing:.14em;color:var(--ink)}
+#presenter .p-top span{font-size:11px;color:var(--muted)}
+#timer{font-family:var(--font-mono);font-size:52px;font-weight:700;color:var(--ink);line-height:1;letter-spacing:.02em}
+#timer.warn{color:var(--warn)}
+#presenter .t-sub{font-size:11.5px;color:var(--secondary);line-height:1.6}
+#presenter .t-btns{display:flex;gap:7px}
+#presenter .t-btns button{flex:1;border:1px solid var(--line-strong);background:rgba(255,250,240,.6);padding:4px 0;font-size:12px;cursor:pointer;color:var(--secondary)}
+#presenter .t-btns button:hover{border-color:var(--accent);color:var(--accent-ink)}
+#presenter .blk{border:1px solid var(--line-strong);background:rgba(255,250,240,.5);padding:8px 10px}
+#presenter .blk .h{font-size:10.5px;letter-spacing:.16em;color:var(--accent-ink);font-weight:700;margin-bottom:5px}
+#presenter .blk .c{font-size:12.5px;line-height:1.66;color:var(--body)}
+#presenter .blk .c b{color:var(--ink)}
+#pnext{font-family:var(--font-serif);font-size:14px;color:var(--ink)}
+/* 放大 */
+#lightbox{position:fixed;inset:0;z-index:80;background:rgba(42,30,19,.88);display:none;align-items:center;justify-content:center;padding:36px}
+#lightbox.on{display:flex}
+#lb-box{background:var(--paper);border:2px solid var(--ink);padding:18px 20px;max-width:92vw;max-height:88vh;overflow:auto;position:relative;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+#lb-box .zoomable::after{display:none}
+#lb-cap{font-size:12px;color:var(--muted);margin-top:9px;border-top:1px dashed var(--line);padding-top:6px}
+#lb-close{position:absolute;top:6px;right:8px;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink);font-size:12px;padding:2px 10px;cursor:pointer}
+.figcap{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+svg text{font-family:var(--font-sans)}
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage">
+
+<!-- ============ 01 封面 ============ -->
+<section class="slide" data-sec="开场" data-title="把 AI 用成顺手的干活工具">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　开场</div><div class="pg">01 / 22</div></div>
+  <div class="row grow" style="align-items:stretch;margin-top:26px">
+    <div class="col" style="flex:7;justify-content:center">
+      <div class="kicker">内部实操培训 · 30 分钟</div>
+      <h1>把 AI 用成<br>顺手的干活工具。</h1>
+      <p class="lead" style="font-size:19px;margin-top:14px">从可研、方案、公文校对，到日常小工具：<br><b>怎么问、怎么改、怎么避坑、红线在哪</b>，一次讲清。</p>
+      <div class="chips" style="margin-top:18px">
+        <span class="chip"><b>不需要电力专业背景</b>：以熟悉的日常业务为背景</span>
+        <span class="chip">业务背景：国网常见可研 / 方案 / 公文</span>
+        <span class="chip">单文件离线放映</span>
+      </div>
+      <div class="quote" style="margin-top:20px">AI 不替签字的人负责，它替签字之前那段重复劳动省力。<span class="who">定位：不讲模型原理，讲上手动作</span></div>
+    </div>
+    <div class="col" style="flex:5;justify-content:center">
+      <div class="card accent">
+        <div class="cap"><span>议程 · 共 30 分钟</span><span class="r">AGENDA</span></div>
+        <table class="tbl">
+          <thead><tr><th style="width:74px">时间</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">00–04</td><td><b>为什么现在用</b>：六年发展与生态</td></tr>
+            <tr><td class="mono">04–09</td><td><b>别人怎么用</b>：光明大模型与开源工作流</td></tr>
+            <tr><td class="mono">09–19</td><td><b>上手四场景</b>：归类 / 知识库 / 差异表 / 校对＋小工具</td></tr>
+            <tr><td class="mono">19–27</td><td><b>三类失误与整改</b>：八张提示词卡</td></tr>
+            <tr><td class="mono">27–30</td><td><b>红线与选型</b>：脱敏、分工、口诀、行动清单</td></tr>
+          </tbody>
+        </table>
+        <p class="src">单文件离线：浏览器打开即放映；课内提示词均可一键复制。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">说明</span>　课内对话与表格均为脱敏复原示例，非真实项目文件。</span><span>参照 Buildlee/ai-work-sharing v2.1 牛皮纸杂志版式</span></div>
+</section>
+
+<!-- ============ 02 发展与生态 ============ -->
+<section class="slide" data-sec="开场" data-title="六年：从聊天窗口到干活台">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　开场</div><div class="pg">02 / 22</div></div>
+  <div class="s-head"><div class="kicker">背景 · 只占三分钟</div><h2>六年：从聊天窗口到干活台</h2>
+    <p class="lead">模型本身不再稀缺。稀缺的是<b>知道该问什么、知道怎么验收</b>的人。</p></div>
+  <div class="s-body">
+    <div class="tline">
+      <div class="tl"><div class="y">2022</div><h4>对话进入公众视野</h4><p>ChatGPT 让“用自然语言派活”成为日常动作。</p></div>
+      <div class="tl"><div class="y">2023</div><h4>百模大战</h4><p>国产与开源模型密集发布，能力差距快速收窄。</p></div>
+      <div class="tl"><div class="y">2024</div><h4>多模态与行业模型</h4><p>文字、图片、时序一起处理；国网发布光明电力大模型。</p></div>
+      <div class="tl"><div class="y">2025</div><h4>推理普及与 Agent</h4><p>DeepSeek-R1 把长推理拉到低成本；MCP 让模型接上工具与资料库。</p></div>
+      <div class="tl"><div class="y">2026</div><h4>生态百花齐放</h4><p>通用、开源、行业、个人工作台并存，按活选工具成为可能。</p></div>
+    </div>
+    <div class="g2 grow">
+      <div class="card">
+        <div class="cap"><span>现今生态 · 按活分类</span><span class="r">MAP</span></div>
+        <table class="tbl">
+          <thead><tr><th style="width:110px">类别</th><th>代表</th><th style="width:150px">擅长的活</th></tr></thead>
+          <tbody>
+            <tr><td><b>通用对话</b></td><td>DeepSeek、通义千问、Kimi、豆包、GLM</td><td>起草、改写、问答</td></tr>
+            <tr><td><b>开源可私有</b></td><td>DeepSeek、Qwen、Llama 系列</td><td>内网部署、敏感场景</td></tr>
+            <tr><td><b>编码工作台</b></td><td>Cursor、Trae、Claude Code、Codex</td><td>小工具、脚本、批处理</td></tr>
+            <tr><td><b>知识库</b></td><td>ima、Cherry Studio、本地向量库</td><td>带出处的资料问答</td></tr>
+            <tr><td><b>行业模型</b></td><td>光明电力大模型等</td><td>专业计算与行业知识</td></tr>
+          </tbody>
+        </table>
+        <p class="src">生态变化快：本页名单只是培训时点快照；日常以第 21 页按月更新的选型矩阵为准。</p>
+        <table style="display:none"><tbody>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="card dark grow">
+          <div class="cap"><span>对我们的含义</span><span class="r">SO WHAT</span></div>
+          <ul>
+            <li><b>不必追新模型</b>：同一件事，换模型不如换问法。</li>
+            <li><b>按活选台子</b>：写文字问通用，查资料进库，跑数用脚本。</li>
+            <li><b>能力门槛下降</b>：不会写代码的人，也能让 AI 写出能跑的小工具。</li>
+            <li><b>责任没有下降</b>：出处、口径、签字，仍然在人这一侧。</li>
+            <li><b>从小活建立信任</b>：先交校对与归类，再交起草与改写。</li>
+            <li><b>先统一词</b>：草稿、索引、结论三个词全组同口径，验收才有共同语言。</li>
+            <li><b>生态词会换</b>：MCP、Agent、知识库说的是同一件事——让模型用上你的资料与工具。</li>
+          </ul>
+        </div>
+        <div class="chips"><span class="chip hot">今天不讲参数与榜单</span><span class="chip">只讲：问法 · 整改 · 避坑 · 红线</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">口径</span>　发展节点为公开报道的概括表述。</span><span>02 / 22</span></div>
+</section>
+
+<!-- ============ 03 必要性 ============ -->
+<section class="slide" data-sec="开场" data-title="三笔账：为什么值得现在上手">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　开场</div><div class="pg">03 / 22</div></div>
+  <div class="s-head"><div class="kicker">必要性 · 用账说话</div><h2>三笔账：为什么值得现在上手</h2></div>
+  <div class="s-body">
+    <div class="g3">
+      <div class="card"><div class="cap"><span>时间账</span><span class="r">01</span></div>
+        <h3>读材料的时间可以压缩</h3>
+        <p>一份 100 页以上的招标文件，人工通读加 Excel 整理约 2–4 小时；开源解析系统 -bid-analysis 的公开口径是结构化提取 5–10 分钟。</p>
+        <p class="src">来源：sanwudazhiyuan/-bid-analysis  README 场景对照表。省下的时间用于核对，而不是省掉核对。</p></div>
+      <div class="card"><div class="cap"><span>质量账</span><span class="r">02</span></div>
+        <h3>机器查错比肉眼稳定</h3>
+        <p>跨章数字打架、错别字、单位大小写、标点与序号层级，都是规则明确的活。FairyReport 用确定性规则做跨章数值核验，不消耗模型额度。</p>
+        <p class="src">来源：atalanta0505/FairyReport README。规则能查的，先让规则查。</p></div>
+      <div class="card"><div class="cap"><span>能力账</span><span class="r">03</span></div>
+        <h3>不会代码也能有小工具</h3>
+        <p>JSON 格式化、Excel 拆表、Word 序号批量整理，过去要等信息化排期；现在把输入输出说清楚，AI 给出能跑的脚本，自己在副本上验收。</p>
+        <p class="src">本课第 11–12 页给出现成问法与示例代码。</p></div>
+    </div>
+    <div class="row grow">
+      <div class="card accent" style="flex:7">
+        <div class="cap"><span>本课定位</span><span class="r">SCOPE</span></div>
+        <p style="font-size:14px">本课不铺陈电力专业细节：以<b>可研、方案、公文格式校对</b>为大家熟悉的日常业务背景；核心篇幅放在<b>人人都能上手的提问方法、整改策略、避坑动作与合规红线</b>。</p>
+        <div class="chips" style="margin-top:8px"><span class="chip">提问方法</span><span class="chip">整改策略</span><span class="chip">避坑动作</span><span class="chip">合规红线</span><span class="chip hot">提效小工具</span></div>
+        <p style="margin-top:8px;font-size:12.5px">本课不做：不评模型榜单、不推荐特定商业产品、不替代本单位保密与信息化制度。</p>
+        <p style="margin-top:6px;font-size:12.5px">14 张提示词均可一键复制；第 18 页速查表支持单独打印。</p>
+        <p style="margin-top:6px;font-size:12.5px">演示与示例全部脱敏；真实项目请走本单位渠道与制度。</p>
+        <p style="margin-top:6px;font-size:12.5px">三笔账的落地流程见第 7–12 页。</p>
+      </div>
+      <div class="card" style="flex:5">
+        <div class="cap"><span>散会后能带走什么</span><span class="r">TAKEAWAY</span></div>
+        <ul>
+          <li><b>14 张提示词卡</b>：课内一键复制，直接贴进对话框。</li>
+          <li><b>4 个场景流程</b>：归类、知识库、差异表、校对。</li>
+          <li><b>1 套红线与口诀</b>：脱敏十秒、删改三步、选型开关。</li>
+          <li><b>1 套验收动作</b>：小工具三问、交付三道关。</li>
+        </ul>
+        <p style="margin-top:6px;font-size:12.5px">四个流程都带验收动作，不只给“怎么问”，还给“怎么算过关”。</p>
+        <p style="margin-top:6px;font-size:12.5px">提示词编号 P1–P14 全课统一，速查表按编号索引。</p>
+        <p style="margin-top:6px;font-size:12.5px">示例可换成本单位材料：结构才是资产。</p>
+        <ul style="display:none">
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">提醒</span>　提效的前提是验收：AI 的产出是草稿与索引，不是结论。</span><span>03 / 22</span></div>
+</section>
+
+<!-- ============ 04 光明大模型 ============ -->
+<section class="slide" data-sec="标杆" data-title="光明电力大模型：行业模型干什么">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　外部标杆</div><div class="pg">04 / 22</div></div>
+  <div class="s-head"><div class="kicker">标杆 · 行业真实落地</div><h2>光明电力大模型：行业模型干什么</h2>
+    <p class="lead">看行业模型落在哪些业务上，就知道<b>通用模型和我们各自该站在哪</b>。</p></div>
+  <div class="s-body">
+    <div class="stats">
+      <div class="stat"><div class="n">2024<small>-12-19</small></div><div class="l">国家电网发布，国内首个千亿级多模态电力行业大模型</div><div class="s">中国能源报 / 人民网 2024-12-23</div></div>
+      <div class="stat"><div class="n">百万<small>次/日</small></div><div class="l">日调用量（2026 世界人工智能大会披露）</div><div class="s">中国电力新闻网 2026-07-17</div></div>
+      <div class="stat"><div class="n">98.18<small>%</small></div><div class="l">省级日前负荷预测精度；地市 96.67%、台区光伏 92.48%</div><div class="s">同上，浙江江苏山西陕西华中验证</div></div>
+      <div class="stat"><div class="n">&lt;20<small>毫秒</small></div><div class="l">单断面潮流计算；人工调整由分钟级到秒级</div><div class="s">同上，万级节点电压误差 &lt;0.0006 p.u.</div></div>
+    </div>
+    <div class="g2w grow">
+      <div class="card">
+        <div class="cap"><span>已公开的真实落地场景</span><span class="r">SCENES</span></div>
+        <ul>
+          <li><b>负荷与光伏功率预测</b>：赋能调度、营销核心专业场景。</li>
+          <li><b>电网分析计算</b>：潮流计算、运行方式调整、N-1 扫描。</li>
+          <li><b>电力气象预报</b>：未来 240 小时、逐 15 分钟、最高 1 千米网格。</li>
+          <li><b>融合 DeepSeek</b>：2025-02 引入 V3/R1 与长思维链、蒸馏技术，补深度推理。</li>
+          <li><b>多模态</b>：文字、图片、视频、时序数据一起处理；2025-05 国网《电力人工智能+白皮书》围绕其规划布局。</li>
+          <li><b>日调用百万次</b>：说明已是生产工具，不是演示玩具。</li>
+        </ul>
+        <p class="src">来源：国家电网发布（2024-12-19）；国网西北分部 2025-02-24；中国电力新闻网（新浪财经转载）2026-07-17。</p>
+      </div>
+      <div class="col">
+        <div class="card dark grow">
+          <div class="cap"><span>三层分工 · 本课的底层逻辑</span><span class="r">DIVISION</span></div>
+          <ul>
+            <li><b>行业模型</b>管专业计算与行业知识：预测、潮流、气象。</li>
+            <li><b>通用模型</b>管文字与组织：起草、归类、改写、校对、写小工具。</li>
+            <li><b>人</b>管出处、口径与签字：哪份文件算数、哪个数字能用、谁对外负责。</li>
+            <li><b>看行业模型看业务指标</b>：预测精度、计算耗时，而不是聊天流畅度。</li>
+            <li><b>通用模型也在接工具</b>：MCP 让模型读你的库、跑你的脚本，文字台与资料台正在合流。</li>
+            <li><b>落地顺序可借鉴</b>：先核心业务指标，再扩场景；不追演示效果。</li>
+            <li><b>我们不建行业模型</b>：把行业模型结论当作出处之一来用。</li>
+          </ul>
+        </div>
+        <div class="quote" style="font-size:14px">行业模型再强，也不替我们确认“这份纪要算不算数”。<span class="who">所以本课全部动作围绕：把人的判断留得住</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">分工</span>　专业计算、文字组织、人的判断各归其位，是本课的底层逻辑。</span><span>04 / 22</span></div>
+</section>
+
+<!-- ============ 05 三个开源工作流 ============ -->
+<section class="slide" data-sec="标杆" data-title="三个开源工作流：共性做法">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　外部标杆</div><div class="pg">05 / 22</div></div>
+  <div class="s-head"><div class="kicker">标杆 · GitHub 开源工作流</div><h2>三个开源工作流：把共性做法抄回来</h2></div>
+  <div class="s-body">
+    <div class="g3 grow">
+      <div class="card"><div class="cap"><span>FairyReport · 可研报告工作台</span><span class="r">R1</span></div>
+        <h3>骨架先锁，数字先核</h3>
+        <ul>
+          <li><b>15 类标准大纲</b>先锁章节骨架与字数配额，防漏必填论证项。</li>
+          <li><b>跨章数值自洽核验</b>：自动换算 1.2 亿元 ↔ 12000 万元、2 年 ↔ 24 个月，抓前后打架。</li>
+          <li><b>双源溯源</b>：本地底稿【源】＋权威联网【网】；导出带三线表与编号参考文献的 Word。</li>
+        </ul>
+        <p style="margin-top:6px;font-size:12px;border:1px dashed var(--line);padding:5px 7px;background:rgba(255,250,240,.5)">例：第 1 章“总投资 1.2 亿元”与第 7 章“10500 万元”→ 换算后相差 1500 万元，<b>拦截</b>。</p>
+        <p class="src">github.com/atalanta0505/FairyReport · 抄：骨架先行、数字互核、出处随文。</p></div>
+      <div class="card"><div class="cap"><span>-bid-analysis · 招标解析与审查</span><span class="r">R2</span></div>
+        <h3>提取带锚点，复核有原文</h3>
+        <ul>
+          <li>100 页招标文件 <b>5–10 分钟</b>结构化提取：资格、评标、废标风险等七模块。</li>
+          <li>每条结论<b>锚定原文段落</b>，Word 批注精准定位；左原文右表格逐条人工复核。</li>
+          <li><b>抑制误报</b>：必须写出可论证的反推路径，禁用“可能 / 或许 / 建议核实”等投机措辞。</li>
+        </ul>
+        <p style="margin-top:6px;font-size:12px;border:1px dashed var(--line);padding:5px 7px;background:rgba(255,250,240,.5)">例：批注锚定 P42 第 3 款“注册资本不低于 5000 万元”→ 复核对照原文，<b>一条一锚</b>。</p>
+        <p class="src">github.com/sanwudazhiyuan/-bid-analysis · 抄：结论带锚点、复核对照原文、废话进黑名单。</p></div>
+      <div class="card"><div class="cap"><span>ProposalLLM · 标书点对点应答</span><span class="r">R3</span></div>
+        <h3>表格先行，复用优先</h3>
+        <ul>
+          <li>先填<b>需求对应表与偏离表</b>，再逐条生成“答：全面支持＋依据文本”。</li>
+          <li>产品手册<b>拆成可复用小文档</b>，起草时不反复扫描全书。</li>
+          <li>有对应章节<b>直接拷贝原文</b>；找不到才调用模型生成，生成部分单独可查。</li>
+        </ul>
+        <p style="margin-top:6px;font-size:12px;border:1px dashed var(--line);padding:5px 7px;background:rgba(255,250,240,.5)">例：偏离表行“支持毫秒级并发”→ 答：全面支持＋手册 4.2 节原文；<b>无对应才生成</b>。</p>
+        <p class="src">github.com/William-GuoWei/ProposalLLM · 抄：先表后文、先复用后生成。</p></div>
+    </div>
+    <div class="card accent">
+      <div class="cap"><span>共性骨架 · 可照搬的五步</span><span class="r">PIPELINE</span></div>
+      <figure class="zoomable" data-cap="三个仓库共用的流水线：骨架 → 结构化表 → 人工确认 → 分章生成 → 互核导出。人的确认在生成之前，而不是之后。" style="margin:0">
+        <svg viewBox="0 0 1160 92" width="100%" height="92" role="img" aria-label="五步流水线">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9b5a2e"/></marker></defs>
+          <g font-size="14" fill="#2a1e13">
+            <rect x="4" y="14" width="200" height="60" fill="#e6d5ba" stroke="#8f816f"/><text x="104" y="40" text-anchor="middle" font-weight="700">① 锁骨架</text><text x="104" y="60" text-anchor="middle" font-size="11.5" fill="#5b4e3f">标准大纲 / 章节配额</text>
+            <rect x="240" y="14" width="200" height="60" fill="#e6d5ba" stroke="#8f816f"/><text x="340" y="40" text-anchor="middle" font-weight="700">② 出结构化表</text><text x="340" y="60" text-anchor="middle" font-size="11.5" fill="#5b4e3f">归类表 / 差异表 / 偏离表</text>
+            <rect x="476" y="14" width="200" height="60" fill="#d5b58f" stroke="#804212" stroke-width="1.5"/><text x="576" y="40" text-anchor="middle" font-weight="700" fill="#804212">③ 人工确认</text><text x="576" y="60" text-anchor="middle" font-size="11.5" fill="#493c2f">逐行签字，才许往下走</text>
+            <rect x="712" y="14" width="200" height="60" fill="#e6d5ba" stroke="#8f816f"/><text x="812" y="40" text-anchor="middle" font-weight="700">④ 分章生成</text><text x="812" y="60" text-anchor="middle" font-size="11.5" fill="#5b4e3f">每章注明依据来源</text>
+            <rect x="948" y="14" width="208" height="60" fill="#e6d5ba" stroke="#8f816f"/><text x="1052" y="40" text-anchor="middle" font-weight="700">⑤ 互核导出</text><text x="1052" y="60" text-anchor="middle" font-size="11.5" fill="#5b4e3f">跨章数值 / 格式 / 参考文献</text>
+            <line x1="206" y1="44" x2="236" y2="44" stroke="#9b5a2e" stroke-width="1.6" marker-end="url(#ar)"/>
+            <line x1="442" y1="44" x2="472" y2="44" stroke="#9b5a2e" stroke-width="1.6" marker-end="url(#ar)"/>
+            <line x1="678" y1="44" x2="708" y2="44" stroke="#9b5a2e" stroke-width="1.6" marker-end="url(#ar)"/>
+            <line x1="914" y1="44" x2="944" y2="44" stroke="#9b5a2e" stroke-width="1.6" marker-end="url(#ar)"/>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">重点</span>　第③步在生成之前：确认的是表，不是成稿；改表比改稿便宜十倍。</span><span>05 / 22</span></div>
+</section>
+
+<!-- ============ 06 外网技能仓库 ============ -->
+<section class="slide" data-sec="标杆" data-title="把问法做成可复用的命令卡">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　外部标杆</div><div class="pg">06 / 22</div></div>
+  <div class="s-head"><div class="kicker">标杆 · 外网实战仓库</div><h2>把“怎么问”做成可复用的命令卡</h2>
+    <p class="lead">两个仓库的共同思想：<b>经验写成短命令与清单，不写长篇文字</b>；每张卡只治一种具体失误。</p></div>
+  <div class="s-body">
+    <div class="g2">
+      <div class="card"><div class="cap"><span>backnotprop/pstack · Cursor 插件生态</span><span class="r">CURSOR 生态</span></div>
+        <h3>poteto 的严谨工程实践集</h3>
+        <div class="chips">
+          <span class="chip hot">in-your-own-words 起手复述</span><span class="chip hot">reframe 术语对齐</span><span class="chip hot">unslop 去套话</span><span class="chip hot">bro 大白话复述</span><span class="chip">correct 把纠正固化成检查</span><span class="chip">no-prose 清单代替长文</span><span class="chip">interrogate 对抗审查</span><span class="chip">prove-it-works 验证先行</span><span class="chip">show-me-your-work 证据留痕</span>
+        </div>
+        <p class="src">github.com/backnotprop/pstack（Cursor plugins 生态镜像）。核心：每条规则都要有“谁来执行、怎么证明”。</p></div>
+      <div class="card"><div class="cap"><span>mattpocock/skills · 生产力技能集</span><span class="r">SKILLS</span></div>
+        <h3>把访谈与交接做成流程</h3>
+        <div class="chips">
+          <span class="chip hot">grill-me / grilling 选择题追问</span><span class="chip hot">handoff 交接摘要换新窗</span><span class="chip">wait-what 没听懂就重讲</span><span class="chip">teach 边做边教</span>
+        </div>
+        <p style="margin-top:6px">grilling 的原文要求：把决策画成树，<b>每轮只问“现在能问”的问题</b>，每题附推荐答案；事实自己查，决策留给用户；问完才许动手。</p>
+        <p class="src">github.com/mattpocock/skills · skills/productivity/grilling、handoff。</p></div>
+    </div>
+    <div class="row grow">
+      <div class="card dark" style="flex:7">
+        <div class="cap"><span>翻译成我们的用法</span><span class="r">LOCALIZE</span></div>
+        <ul>
+          <li><b>不装插件也能用</b>：把技能原文的思想译成中文提示词，贴进任何对话框即生效。</li>
+          <li><b>按失误配卡</b>：防御性废话配 Unslop；编造配 Empirical；顺着偏见配起手三卡；上下文污染配 Handoff＋Bro。</li>
+          <li><b>组合成流程</b>：起手复述 → 选择题追问 → 起草 → 去套话 → 验证溯源 → 交接换新窗。</li>
+            <li><b>清单共用一份</b>：提示词与规则存共享文档，按月迭代，谁纠正谁补条。</li>
+            <li><b>不背命令背症状</b>：记住八种症状，按症状查卡（第 18 页），比背英文名有用。</li>
+        </ul>
+      </div>
+      <div class="card accent" style="flex:5">
+        <div class="cap"><span>本课第 14–18 页</span><span class="r">NEXT</span></div>
+        <p style="font-size:13.5px">八张命令卡逐一给出：<b>治什么、什么时候用、可复制的中文提示词</b>。第 18 页是一页速查表，支持单独打印。</p>
+        <p style="font-size:12px;margin-top:6px;color:var(--muted)">英文命令名只用于溯源；日常口述与贴用都用中文动作名。</p>
+        <div class="chips" style="margin-top:7px"><span class="chip">复述</span><span class="chip">追问</span><span class="chip">对齐</span><span class="chip">去套话</span><span class="chip">溯源</span><span class="chip">交接</span><span class="chip">大白话</span><span class="chip">清单固化</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">来源</span>　github.com/backnotprop/pstack · github.com/mattpocock/skills</span><span>06 / 22</span></div>
+</section>
+
+<!-- ============ 07 场景一 归类 ============ -->
+<section class="slide" data-sec="上手" data-title="场景一：可研原始材料先归类">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">07 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景一 · 可研原始材料</div><h2>先归类、再让 AI 读：人把三道关</h2></div>
+  <div class="s-body">
+    <div class="steps">
+      <div class="step"><div class="nb">壹</div><h4>来源关</h4><p>每份材料从哪来：正式发文、会议纪要、还是口头转述？<b>签字版与过程版分开</b>，过程版只作线索。</p></div>
+      <div class="step"><div class="nb">贰</div><h4>数字关</h4><p>关键数字抽成表：数值、单位、口径、出处页码。<b>估算、批复、纪要三种口径不混写</b>。</p></div>
+      <div class="step"><div class="nb">叁</div><h4>口径关</h4><p>哪些数字能进正文、哪些只能作参考，由人标死。AI 的归类表是<b>索引</b>，不是结论。</p></div>
+    </div>
+    <div class="g2w2 grow">
+      <div class="card">
+        <div class="cap"><span>归类表示例 · 脱敏复原</span><span class="r">TABLE</span></div>
+        <table class="tbl">
+          <thead><tr><th>文件名</th><th>类型</th><th>关键数字与口径</th><th>出处</th><th>缺失/存疑</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">2026-10 项目协调会纪要.docx</td><td>会议纪要</td><td>本期规模 2×50 MVA（<b>会议意见</b>）</td><td>P2 第3条</td><td>未盖章，待确认</td></tr>
+            <tr><td class="mono">省公司造价指标通知.pdf</td><td>定额依据</td><td>单位造价区间（<b>正式发文</b>）</td><td>P4 表2</td><td>—</td></tr>
+            <tr><td class="mono">2024 同类项目可研.docx</td><td>往年方案</td><td>总投资 1.2 亿元（<b>旧批复</b>）</td><td>P61</td><td>口径是否沿用待定</td></tr>
+            <tr><td class="mono">负荷现状表.xlsx</td><td>基础数据</td><td>最大负荷 86.4 MW（<b>调度口径</b>）</td><td>Sheet1 B7</td><td>缺年份说明</td></tr>
+            <tr><td class="mono">评审意见汇总.docx</td><td>评审意见</td><td>储能效率论证要求（<b>意见</b>）</td><td>第5条</td><td>是否强制待定</td></tr>
+          </tbody>
+        </table>
+        <p class="src">示例为教学复原。真实使用时文件名与数字替换为本项目材料，结构不变。</p>
+        <p style="margin-top:6px;font-size:12px">表头即约定：列名一次定好、全组复用；不要每个项目临时改列，否则无法横向比对。</p>
+      </div>
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P11 · 材料归类 <span>／ 贴材料后发送</span></span><button class="copy-btn" data-for="#p11">复制</button></div>
+          <pre class="p-body" id="p11">把我给的原始材料归类成一张表，列：文件名／材料类型（依据、定额、往年方案、会议纪要、其他）／关键数字与口径／出处页码或单元格／缺失或存疑项。
+只写材料里有的内容；材料没写的标“材料未提及”，不要凭记忆补。
+同一数字出现多个口径时，全部列出并注明各自出处，不要替我选。</pre>
+        </div>
+        <div class="card"><div class="cap"><span>验收动作</span><span class="r">CHECK</span></div>
+          <p>抽 3 行对照原文：页码对不对、口径标没标、存疑项漏没漏。<b>抽查通过，才把表交给下一步</b>。</p></div>
+        <div class="card"><div class="cap"><span>常见坑</span><span class="r">PIT</span></div><p>过程稿当签字版用；会议意见写成批复口径；同名文件多版本混放。归类表里<b>版本与日期</b>必须列明。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">一句话</span>　归类这一步省的是翻材料的时间，不省的是人对来源与口径的判断。</span><span>07 / 22</span></div>
+</section>
+
+<!-- ============ 08 知识库 ============ -->
+<section class="slide" data-sec="上手" data-title="知识库：命中率是管出来的">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">08 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景一续 · 减少重复操作</div><h2>往年方案进库：命中率是管出来的</h2>
+    <p class="lead">命中率＝你问的话里，有多少能在库中找到出处。<b>它像库存一样，需要进货、盘点、报废</b>。</p></div>
+  <div class="s-body">
+    <div class="g2">
+      <div class="card"><div class="cap"><span>不建库 · 模型凭记忆</span><span class="r">BEFORE</span></div>
+        <ul>
+          <li>标准号、定额年份<b>容易漂移</b>，每次都要重新核。</li>
+          <li>往年方案的写法找不回，重复劳动照旧。</li>
+          <li>问十句，可能只有三句有据，其余靠“看起来合理”。</li>
+        </ul></div>
+      <div class="card accent"><div class="cap"><span>建库 · 只从库中答</span><span class="r">AFTER</span></div>
+        <ul>
+          <li>每条结论带<b>文件名＋段落</b>，复核直接跳转。</li>
+          <li>库中没有就标“<b>库中无，待补</b>”，不凭记忆答。</li>
+          <li>标准冲突时列两个版本与日期，<b>由人裁决</b>。</li>
+        </ul></div>
+    </div>
+    <div class="row grow">
+      <div class="card" style="flex:6">
+        <div class="cap"><span>四步建库 · 半天能完成</span><span class="r">SETUP</span></div>
+        <div class="steps vsteps compact">
+          <div class="step"><div class="nb">1</div><h4>进货</h4><p>往年方案、现行标准、定额、评审意见收进一个目录；过程稿不进库。</p></div>
+          <div class="step"><div class="nb">2</div><h4>建库</h4><p>ima / Cherry Studio 或本地向量库；敏感材料只走本地或内网。</p></div>
+          <div class="step"><div class="nb">3</div><h4>带出处问</h4><p>用右侧提示词；答案无出处即视为未答。</p></div>
+          <div class="step"><div class="nb">4</div><h4>盘点</h4><p>每月标废过期标准；新批复入库当天更新，避免旧口径污染。</p></div>
+        </div>
+      </div>
+      <div class="col" style="flex:6">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P14 · 库内问答 <span>／ 选中知识库后发送</span></span><button class="copy-btn" data-for="#p14">复制</button></div>
+          <pre class="p-body" id="p14">只从我选中的知识库回答：每条结论附文件名与段落位置。
+库中没有的内容，标“库中无，待补”，不要凭记忆回答。
+遇到标准或口径冲突，列出两个版本与发文日期，交我裁决，不要自行取舍。
+引用超过 3 个文件时，只列最相关的 3 个并说明取舍。
+回答末尾附一行：本次引用了哪几个文件。</pre>
+        </div>
+        <div class="chips"><span class="chip hot">快速搭建可用材料</span><span class="chip">归类表＋库内问答＝可研底稿的骨架与证据</span><span class="chip">重复操作交给库，不交给记忆</span></div>
+        <div class="chips"><span class="chip hot">盘点每月一行：日期／新增／标废／命中率</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">指标</span>　每周抽 10 个问题记命中率；低于八成先补库，再谈提效。</span><span>08 / 22</span></div>
+</section>
+
+<!-- ============ 09 差异表 ============ -->
+<section class="slide" data-sec="上手" data-title="场景二：先交差异规格表再分章起草">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">09 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景二 · 往年方案复用</div><h2>先交差异规格表，再分章起草</h2>
+    <p class="lead">跳过差异表让 AI“直接改一份”，等于让它替你猜变化。<b>多数返工来自这一步</b>。</p></div>
+  <div class="s-body">
+    <div class="steps">
+      <div class="step"><div class="nb">1</div><h4>给两样输入</h4><p>往年方案＋本项目依据（纪要、批复、负荷表）。缺一不可。</p></div>
+      <div class="step"><div class="nb">2</div><h4>AI 出差异表</h4><p>只出表，不出正文。每行给处理建议：照用 / 改写 / 新写。</p></div>
+      <div class="step"><div class="nb">3</div><h4>人逐行确认</h4><p>确认的是“变化与依据”，不是文字。改表比改稿便宜。</p></div>
+      <div class="step"><div class="nb">4</div><h4>分章起草</h4><p>按处理列执行；每章注明依据来源，新写章节单独标出。</p></div>
+    </div>
+    <div class="g2w2 grow">
+      <div class="card">
+        <div class="cap"><span>差异规格表示例 · 脱敏复原</span><span class="r">SPEC</span></div>
+        <table class="tbl">
+          <thead><tr><th>章节</th><th>旧方案写法</th><th>本项目变化</th><th>依据来源</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td>3.1 建设规模</td><td>2×31.5 MVA</td><td>2×50 MVA</td><td>纪要 P2 第3条</td><td><b>改写</b></td></tr>
+            <tr><td>4.2 电气主接线</td><td>单母线分段</td><td>无变化</td><td>纪要未提及</td><td><span class="yes">照用</span></td></tr>
+            <tr><td>5.1 投资估算</td><td>1.2 亿元（2024 定额）</td><td>换 2026 定额重算</td><td>造价通知 P4 表2</td><td><b>改写</b></td></tr>
+            <tr><td>6.3 节能分析</td><td>旧版能耗口径</td><td>新增储能效率论证</td><td>评审意见第5条</td><td><span class="no">新写</span></td></tr>
+            <tr><td>7.1 结论</td><td>旧结论段</td><td>随上述变化重述</td><td>以上各行</td><td><b>改写</b></td></tr>
+            <tr><td>8.1 附图</td><td>旧主接线图</td><td>随规模变化重绘</td><td>纪要 P2 第3条</td><td><span class="no">新写</span></td></tr>
+          </tbody>
+        </table>
+        <p class="src">示例为教学复原。要点：每行都有依据来源；“照用”也要写明为什么没变。</p>
+      </div>
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P12 · 差异表先行 <span>／ 给旧方案与新依据后发送</span></span><button class="copy-btn" data-for="#p12">复制</button></div>
+          <pre class="p-body" id="p12">对照旧方案与本项目依据，先出差异规格表，列：章节／旧方案写法／本项目变化／依据来源／处理（照用、按新依据改写、新写）。
+先不要起草正文。依据不足的行标“依据缺失”，列入待我补充清单。
+“照用”行也要检查旧依据是否已废止；已废止的改判为改写。
+我逐行确认后，再按处理列分章起草；每章开头注明所用依据，新写章节单独标注。</pre>
+        </div>
+        <div class="card"><div class="cap"><span>与 ProposalLLM 的对应</span><span class="r">SOURCE</span></div>
+          <p>需求对应表／偏离表先行、有对应章节拷贝原文、无对应才生成——同一思想在标书场景的成熟实现。</p></div>
+        <div class="chips"><span class="chip hot">依据缺失＝待补清单</span><span class="chip">不写“先起草后补依据”</span></div>
+        <div class="card"><div class="cap"><span>验收</span><span class="r">CHECK</span></div><p>“照用”行抽查旧依据是否废止；“新写”行检查是否单独标注、依据是否后补。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">纪律</span>　差异表没签字，正文一个字都不写。</span><span>09 / 22</span></div>
+</section>
+
+<!-- ============ 10 校对 + 演示 ============ -->
+<section class="slide" data-sec="上手" data-title="场景三：成稿查错与现场演示">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">10 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景三 · 成稿校对 · 现场演示</div><h2>成稿查错：只查错，不改风格</h2></div>
+  <div class="s-body">
+    <div class="chips">
+      <span class="chip hot">错别字</span><span class="chip hot">病句</span><span class="chip">标点全角与配对</span><span class="chip">单位 kV / MW / kWh / km</span><span class="chip">序号 一、（一）1.（1）</span><span class="chip">公文要素：标题·主送·落款·日期</span><span class="chip">数字用法与年份完整性</span>
+    </div>
+    <div class="g2w2 grow">
+      <div class="col">
+        <div class="card">
+          <div class="cap"><span>校对表示例 · 脱敏复原</span><span class="r">PROOF</span></div>
+          <table class="tbl">
+            <thead><tr><th>位置</th><th>原文</th><th>建议修改</th><th>依据</th></tr></thead>
+            <tbody>
+              <tr><td>P3 第2段</td><td class="mono">35KV 线路</td><td class="mono">35 kV 线路</td><td>单位大小写与空格</td></tr>
+              <tr><td>P5 第1段</td><td>通过本方案，使供电能力得到提升。</td><td>本方案实施后，供电能力提升。</td><td>介词掩盖主语</td></tr>
+              <tr><td>P7 引文</td><td class="mono">（2023）12号</td><td class="mono">××〔2023〕12 号</td><td>发文字号六角括号</td></tr>
+              <tr><td>P9 层级</td><td class="mono">1、…（一）…</td><td class="mono">一、…（一）…1.…</td><td>公文序号层级顺序</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card"><div class="cap"><span>现场演示 · 校对一份脱敏样稿</span><span class="r">DEMO</span></div>
+          <p>打开脱敏样稿 → 贴 P10 → 逐行对照原文核四列表 → 把一条真错误存进自己的清单。预跑结果见下图。</p></div>
+      </div>
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P10 · 成稿校对 <span>／ 贴全文后发送</span></span><button class="copy-btn" data-for="#p10">复制</button></div>
+          <pre class="p-body" id="p10">校对这份文稿：只查错，不改风格。逐项检查：错别字、病句、标点（全角半角与配对）、单位与大小写（kV、MW、kWh、km）、序号层级（一、（一）1.（1）、公文格式要素（标题、主送、落款、日期）。
+不改动标题与段落层级结构。
+输出四列表：位置／原文／建议修改／依据。
+全文同一指标多处出现时（如总投资），额外核对各处数值与单位是否一致。
+末尾附一行：共 N 处问题，其中 M 处待人工确认。
+某项未发现问题就写“该项未见问题”，不要为凑数编造问题；不确定的标“待人工确认”。</pre>
+        </div>
+        <figure class="zoomable chat" data-cap="预跑的校对结果（脱敏复原），与现场四列表同构。">
+          <div class="c-cap"><span>预跑结果 · 截图复原</span><span>DEMO-BACKUP</span></div>
+          <div class="msg a"><span class="who">AI</span><span class="tx">共 4 处：2 处格式、1 处病句、1 处序号层级；<span class="good">该项未见问题：错别字</span>。另有 1 处发文字号<span class="bad">待人工确认</span>（原件扫描件不清）。</span></div>
+        </figure>
+        <div class="figcap">预跑结果与现场表同构：位置／原文／建议／依据四列。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">边界</span>　校对不改观点与口径；涉及内容的修改回到差异表流程。</span><span>10 / 22</span></div>
+</section>
+
+<!-- ============ 11 小工具清单 ============ -->
+<section class="slide" data-sec="上手" data-title="提效放大器：让 AI 写日常小工具">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">11 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景四 · 提效小工具</div><h2>提效放大器：让 AI 写你天天用的小工具</h2>
+    <p class="lead">不背语法，背三件事：<b>给样例输入输出、要求能跑＋自测、先在副本上跑</b>。</p></div>
+  <div class="s-body">
+    <div class="card grow">
+      <div class="cap"><span>高频小工具清单 · 按痛点选</span><span class="r">TOOLS</span></div>
+      <table class="tbl">
+        <thead><tr><th style="width:250px">痛点</th><th style="width:190px">工具形态</th><th>问法要点（输入 → 输出）</th></tr></thead>
+        <tbody>
+          <tr><td>JSON 挤成一行、字段对错看不出</td><td>格式化＋校验脚本 / 编辑器插件</td><td>贴一段乱 JSON → 要求缩进输出＋字段类型校验报告</td></tr>
+          <tr><td>Excel 月度拆表、批量改名、三线表</td><td>VBA 宏</td><td>给一张样表截图或结构 → 要求按 sheet 名拆工作簿、表加三线表样式</td></tr>
+          <tr><td>Word 序号层级手改半小时</td><td>Word 宏 / python-docx 脚本</td><td>给一段错层级样例 → 要求按 一、（一）1.（1） 重排并保留样式</td></tr>
+          <tr><td>PDF / 扫描件表格进不了 Excel</td><td>Python 提取＋提示词结构化</td><td>给一页样例 → 要求输出 CSV 并附缺字标记</td></tr>
+          <tr><td>归档批量改名、按日期分目录</td><td>PowerShell / Python 脚本</td><td>给 5 个真实文件名样例 → 要求先打印改名预览，确认后才执行</td></tr>
+          <tr><td>图片批量转 PDF、压缩、统一命名</td><td>Python / PowerShell 脚本</td><td>给目录样例 → 要求先输出清单与预计大小，确认后执行</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row">
+      <div class="prompt" style="flex:7">
+        <div class="p-cap"><span class="t">提示词 P13 · 小工具通用问法 <span>／ 替换省略号后发送</span></span><button class="copy-btn" data-for="#p13">复制</button></div>
+        <pre class="p-body" id="p13">给我写一个小工具：输入是……，输出是……。要求：给完整可运行代码（VBA／Python／JS 任选其一并说明理由）；用三句话说明怎么运行；给一组自测样例（输入→预期输出）。
+先在副本上运行，不碰原文件；涉及批量改名或删除，先打印预览清单等我确认。
+信息不够时，先用选择题问我，不要猜。</pre>
+      </div>
+      <div class="card accent" style="flex:5">
+        <div class="cap"><span>验收三问</span><span class="r">ACCEPT</span></div>
+        <ul>
+          <li><b>能跑吗</b>：在自己环境真跑一遍，不看“应该可以”。</li>
+          <li><b>自测过吗</b>：样例输入输出对得上，边界（空表、空值）也试。</li>
+          <li><b>碰原件吗</b>：默认只读原件、输出到副本目录。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">示例</span>　JSON 格式化、Excel 三线表 VBA，均可一键复制。</span><span>11 / 22</span></div>
+</section>
+
+<!-- ============ 12 小工具实例 ============ -->
+<section class="slide" data-sec="上手" data-title="现场例子：JSON 与 VBA">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　上手场景</div><div class="pg">12 / 22</div></div>
+  <div class="s-head"><div class="kicker">场景四续 · 可复制实例</div><h2>现场例子：一段 JSON、一段 VBA</h2></div>
+  <div class="s-body">
+    <div class="g2 grow">
+      <div class="col">
+        <div class="code">
+          <div class="c-cap"><span>例 A · 乱 JSON → 格式化＋校验（Python）</span><button class="copy-btn" data-for="#codeA">复制代码</button></div>
+<pre id="codeA">import json, sys
+raw = sys.stdin.read()          # 粘贴或重定向输入
+obj = json.loads(raw)           # 语法错会在此报错并给出行列
+print(json.dumps(obj, ensure_ascii=False, indent=2))
+# 自测：输入 {"id":"001","closed":false}
+# 预期：两行缩进输出；输入缺右括号时应报错而非静默通过</pre>
+        </div>
+        <div class="card"><div class="cap"><span>讲解要点</span><span class="r">A</span></div>
+          <p>报错信息就是校验报告：<b>行号＋列号</b>直接定位。编辑器里 Notepad++ 的 JSTool、VS Code 自带格式化也能做，脚本的优势是可进批处理。</p>
+          <p style="margin-top:5px">批处理：循环目录逐文件输出报告；坏文件单独列清单，不中断整批。</p></div>
+      </div>
+      <div class="col">
+        <div class="code">
+          <div class="c-cap"><span>例 B · 选中表格加三线表样式（Excel VBA）</span><button class="copy-btn" data-for="#codeB">复制代码</button></div>
+<pre id="codeB">Sub ThreeLineTable()
+  Dim t As ListObject
+  Set t = ActiveSheet.ListObjects(1)   ' 选中区域先 Ctrl+T 建表
+  t.Range.Borders.LineStyle = xlNone
+  With t.Range
+    .Borders(xlEdgeTop).Weight = xlMedium
+    .Borders(xlEdgeBottom).Weight = xlMedium
+    .Item(1).Borders(xlEdgeBottom).Weight = xlThin
+  End With
+End Sub
+' 自测：3 行 4 列样表 → 顶底粗线、表头细线、无竖线</pre>
+        </div>
+        <div class="card"><div class="cap"><span>讲解要点</span><span class="r">B</span></div>
+          <p>先在<b>副本工作簿</b>跑；宏安全设置只为本文件启用。跑完对照样表看线宽，不对就把现象贴回给 AI 修，而不是自己改语法。</p>
+          <p style="margin-top:5px">区域不是智能表时：先 Ctrl+T 建表；或让 AI 改写为基于 Selection 的版本。</p></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="quote" style="flex:7;font-size:14px">把报错和现象原样贴回去，是修小工具最快的问法。<span class="who">“跑出来是这样（贴图／贴报错），预期是这样，请修”——比描述需求更有效</span></div>
+      <div class="chips" style="flex:5;align-content:center"><span class="chip hot">代码一键复制</span><span class="chip">先在副本上跑</span><span class="chip">报错原样贴回即修</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">安全</span>　任何脚本默认：只读原件、输出副本、批量操作先预览。</span><span>12 / 22</span></div>
+</section>
+
+<!-- ============ 13 三类失误总览 ============ -->
+<section class="slide" data-sec="整改" data-title="三类真实失误：先认出来">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">13 / 22</div></div>
+  <div class="s-head"><div class="kicker">避坑 · 情景复原（脱敏）</div><h2>三类真实失误：先认出来，再谈整改</h2></div>
+  <div class="s-body">
+    <div class="g3 grow">
+      <figure class="zoomable chat" data-cap="失误一复原：防御性废话。满篇“建议进一步核实”，读者看完不知道到底缺什么。" style="margin:0">
+        <div class="c-cap"><span>失误一 · 防御性废话</span><span>CASE 1</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">这段投资估算还缺什么？</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">投资估算<span class="bad">可能需要进一步核实</span>，<span class="bad">在一定程度上</span>存在不确定性，<span class="bad">建议结合实际情况综合考虑</span>，以确保合理性。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">所以到底缺哪一项？</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">缺 2026 定额依据与工程量清单。<span class="good">（追问后才给事实）</span></span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">以后按“缺项＋依据＋待确认”三段答。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">收到。缺项 2、依据 1、待确认 1，<span class="good">已按三段列出</span>。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">待确认项发我，我来销号。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">销号后同步更新归类表版本。</span></div>
+      </figure>
+      <figure class="zoomable chat" data-cap="失误二复原：编造假内容。标准号与数据看似规范，实则不存在或无出处。" style="margin:0">
+        <div class="c-cap"><span>失误二 · 编造假内容</span><span>CASE 2</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">给节能章节配一个标准依据。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">依据 <span class="bad">GB/T 50XXX-2019</span> 第 4.2 条，综合线损率应低于 <span class="bad">4.6%</span>。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">查了：该标准号不存在。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">抱歉，应为……<span class="bad">（再给一个仍未核实的号）</span></span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">给不出出处就标待核实，别换号继续猜。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">该数值<span class="good">已挂起</span>；正文仅保留可溯源表述。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">挂起清单每天扫一次，销号才进正文。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">今日挂起 1 条，已列清单待销号。</span></div>
+      </figure>
+      <figure class="zoomable chat" data-cap="失误三复原：顺着偏见编造＋上下文污染。同一张表两种问法两个结论；旧项目口径混进新任务。" style="margin:0">
+        <div class="c-cap"><span>失误三 · 顺偏见＋上下文污染</span><span>CASE 3</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">A 组记录多，显然更忙吧？</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">是的，A 组明显更忙。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">B 组都没结案，压力更大吧？</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">确实，B 组压力更大。<span class="bad">（同一张表，两个结论）</span></span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">新项目按旧项目口径写了吗？</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">已沿用上一项目口径。<span class="bad">（没人让它沿用）</span></span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">先复述口径再答；换项目开新窗。</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">口径：按不同工单号计数。<span class="good">结论不再随问法摇摆</span>。</span></div>
+        <div class="msg u"><span class="who">我</span><span class="tx">换项目了：开新窗，带交接摘要。</span></div>
+      </figure>
+    </div>
+    <div class="row">
+      <div class="card dark" style="flex:8">
+        <div class="cap"><span>代价各不相同</span><span class="r">COST</span></div>
+        <p style="font-size:13px"><b>废话</b>浪费读者时间、掩盖真缺口；<b>编造</b>直接伤报告可信度与合规；<b>顺偏见与污染</b>让错误口径悄悄进成稿，最难发现。接下来四页逐类给整改动作与提示词。</p>
+      </div>
+      <div class="chips" style="flex:4;align-content:center"><span class="chip hot">14 页 去套话</span><span class="chip hot">15 页 验证溯源</span><span class="chip hot">16 页 起手三卡</span><span class="chip hot">17 页 交接换窗</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">说明</span>　对话为脱敏情景复原，结构与真实失误一致；整改见第 14–17 页。</span><span>13 / 22</span></div>
+</section>
+
+<!-- ============ 14 防御性废话 ============ -->
+<section class="slide" data-sec="整改" data-title="整改一：去 AI 套话五条清单">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">14 / 22</div></div>
+  <div class="s-head"><div class="kicker">整改一 · 对应失误一</div><h2>去 AI 套话：五条清单（Unslop）</h2>
+    <p class="lead">删废话不是审美问题，是<b>让读者看见“到底还缺什么”</b>。来源：pstack/unslop 与 -bid-analysis 的投机措辞黑名单。</p></div>
+  <div class="s-body">
+    <div class="g2w grow">
+      <div class="col">
+        <div class="card grow">
+          <div class="cap"><span>五条清单 · 中文落地版</span><span class="r">UNSLOP-5</span></div>
+          <table class="tbl">
+            <thead><tr><th style="width:34px">#</th><th>删什么</th><th style="width:210px">换成什么</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td>推测修饰：可能、或许、在一定程度上、建议进一步核实</td><td>缺什么就写缺什么；不确定标“待确认＋缺哪项”</td></tr>
+              <tr><td class="mono">2</td><td>空洞归属：专家认为、业内普遍认为</td><td>给具体来源，否则整句删</td></tr>
+              <tr><td class="mono">3</td><td>聊天客套与夸奖开场：希望这对您有帮助、您说得对</td><td>直接进事实</td></tr>
+              <tr><td class="mono">4</td><td>万能结尾：综上所述，具有重要意义</td><td>具体事实、数字或下一步动作</td></tr>
+              <tr><td class="mono">5</td><td>一句多意、被动绕弯</td><td>一句一意、主动语态、该给数字给数字</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:6px;font-size:12px">执行顺序：先删后补；补只允许事实与数字，不允许新观点。</p>
+        </div>
+        <figure class="zoomable chat" data-cap="整改前后对照：同一问题，清单过一遍之后的回答。" style="margin:0">
+          <div class="c-cap"><span>整改后 · 对照</span><span>AFTER</span></div>
+          <div class="msg a"><span class="who">AI</span><span class="tx">缺两项：2026 定额依据、工程量清单。其余数字有出处（估算表 P3）。<span class="good">待确认：负荷年份口径。</span></span></div>
+        </figure>
+      </div>
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P4 · 去套话五条 <span>／ 贴成稿后发送</span></span><button class="copy-btn" data-for="#p4">复制</button></div>
+          <pre class="p-body" id="p4">按以下五条修改这段文字，只删改、不新增内容：
+1 删推测修饰（可能、或许、在一定程度上、建议进一步核实），不确定处改为“待确认＋缺哪项”；
+2 删空洞归属（专家认为、业内普遍认为），给具体来源否则整句删；
+3 删聊天客套与夸奖开场；
+4 删任何项目都能套的万能结尾，换具体事实、数字或下一步；
+5 一句一意、主动语态，该给数字给数字。
+专业术语与标准名称含义不改。
+删除清单按五条编号归类，便于复查。
+数字与单位不在本卡范围：另用 P10 校对。
+保留原意与公文语体，不改成口语。
+改完自查：任何能原样搬进别的项目文档的句子，重写或删除。
+输出修改后全文，并附删除清单（原文→删除理由）。</pre>
+        </div>
+        <div class="card"><div class="cap"><span>使用时机</span><span class="r">WHEN</span></div>
+          <p>成稿交付前过一遍；AI 回答“看完不知道缺什么”时立刻过一遍。<b>清单也用于自查自己的稿子</b>。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">对照原文</span>　unslop 原规则含“禁模糊归属、禁聊天短语、禁万能结论、一句一意”等 30 余条；本课取最伤公文质量的五条。</span><span>14 / 22</span></div>
+</section>
+
+<!-- ============ 15 编造 ============ -->
+<section class="slide" data-sec="整改" data-title="整改二：验证先行与原文溯源">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">15 / 22</div></div>
+  <div class="s-head"><div class="kicker">整改二 · 对应失误二</div><h2>验证先行与原文溯源（Empirical）</h2>
+    <p class="lead">“看起来合理”不等于“已核实”。来源：pstack 的 prove-it-works 与 show-me-your-work：<b>证据是指针，不是形容词</b>。</p></div>
+  <div class="s-body">
+    <div class="g2w grow">
+      <div class="col">
+        <div class="steps vsteps">
+          <div class="step"><div class="nb">1</div><h4>交付前先验</h4><p>能跑的真跑、能查的真查、能打开原文的真打开；“编译通过”“应该没问题”不算验证。</p></div>
+          <div class="step"><div class="nb">2</div><h4>数字带指针</h4><p>每个数字给文件名＋页码/单元格；标准给编号＋条款；引用给可打开的链接或路径。</p></div>
+          <div class="step"><div class="nb">3</div><h4>核不了就挂起</h4><p>标“待核实”单独列清单，不混进正文；正文里不留无出处的事实句。</p></div>
+          <div class="step"><div class="nb">4</div><h4>留一行证据账</h4><p>决策／理由／证据指针／结果，四列一行；复核的人扫一眼就能抽查。</p></div>
+        </div>
+        <figure class="zoomable chat" data-cap="整改后对照：同一请求，要求出处与挂起机制之后的回答。" style="margin:0">
+          <div class="c-cap"><span>整改后 · 对照</span><span>AFTER</span></div>
+          <div class="msg a"><span class="who">AI</span><span class="tx">线损率目标见《××节能导则》<span class="good">Q/GDW ×××-2025 第 5.3 条</span>（库内文件 P12）。<span class="bad">待核实：4.6% 这一数值库中无出处，已挂起。</span></span></div>
+        </figure>
+      </div>
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P5 · 验证与溯源 <span>／ 起草与交付前各发一次</span></span><button class="copy-btn" data-for="#p5">复制</button></div>
+          <pre class="p-body" id="p5">文中每个事实、数字、标准号与引用都必须带出处：文件名＋页码或段落，或标准编号＋条款。
+给不出出处的，标“待核实”并单独列清单，不要混进正文。
+交付前自查一遍并报告：已核实几条、待核实几条、分别是什么。
+出处若为会议纪要，注明是否签字版。
+引用给可打开的链接或路径；网络来源注明访问日期。
+标准号连年份与编号一起核，不给半截号。
+跨章数字另做单位换算互核（亿元/万元、年/月），冲突行单独列出。
+不要用“看起来合理”“普遍认为”代替“已核实”；查不到就承认查不到。</pre>
+        </div>
+        <div class="card accent"><div class="cap"><span>人的对应动作</span><span class="r">HUMAN</span></div>
+          <p>抽查三条出处是否真能打开；“待核实”清单逐条销号后才签字。<b>挂起不是失败，混进正文才是事故</b>。</p>
+        <p style="margin-top:6px;font-size:12.5px">抽查记录留一行：日期／抽查条目／结果；与证据账同放共享目录。</p></div>
+        <div class="chips"><span class="chip">证据账四列：决策／理由／证据指针／结果</span><span class="chip hot">指针＝可打开的路径或页码</span></div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">互核</span>　跨章数字另用规则核：亿元/万元、年/月自动换算比对（FairyReport 思路），不靠模型自觉。</span><span>15 / 22</span></div>
+</section>
+
+<!-- ============ 16 偏见 ============ -->
+<section class="slide" data-sec="整改" data-title="整改三：起手复述与选择题追问">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">16 / 22</div></div>
+  <div class="s-head"><div class="kicker">整改三 · 对应失误三（顺偏见）</div><h2>起手三卡：复述、追问、术语对齐</h2>
+    <p class="lead">让它先暴露理解，再动手；<b>把“顺着你说”变成“问清楚再干”</b>。来源：pstack in-your-own-words / reframe，mattpocock grilling。</p></div>
+  <div class="s-body">
+    <div class="g3 grow">
+      <div class="prompt">
+        <div class="p-cap"><span class="t">P1 · 起手复述 <span>IYW</span></span><button class="copy-btn" data-for="#p1">复制</button></div>
+        <pre class="p-body" id="p1">动手前，用你自己的话复述：你认为我的目标是什么、要解决什么问题、交付物长什么样。
+目标与材料冲突时先指出。
+与我的说法有出入处，列成不超过 3 个选择题，每题附你的推荐选项。
+若我补充材料，先更新复述再动手。
+复述用我的业务词，不要换成模型术语。
+复述控制在 5 句内；超出说明任务本身要先拆。
+交付物若是表格，先约定列名与口径。
+我确认后再开始。</pre>
+        <p class="figcap"><b>何时用</b>：每个新任务的第一句。复述错了，当场纠正成本最低。</p>
+      </div>
+      <div class="prompt">
+        <div class="p-cap"><span class="t">P2 · 选择题追问 <span>GRILL</span></span><button class="copy-btn" data-for="#p2">复制</button></div>
+        <pre class="p-body" id="p2">把这个任务当作要被审问的方案：列出尚未确定的决策，分轮提问，每轮不超过 5 题，每题给选项与你的推荐答案。
+材料里已写明的事实不要问。
+事实你自己查，不要问我；只把决策留给我。
+问题按影响大小排序，先问改不起的。
+每轮结束汇总：已定决策、仍悬空问题。
+我回“均按推荐”时，按你的推荐答案执行并复述一遍。
+我答完一轮再问下一轮，直到没有悬空问题，经我确认后才动手。</pre>
+        <p class="figcap"><b>何时用</b>：方案未定、口径多选时。问“是/否”即可采纳推荐项，省打字。</p>
+      </div>
+      <div class="prompt">
+        <div class="p-cap"><span class="t">P3 · 术语对齐 <span>REFRAME</span></span><button class="copy-btn" data-for="#p3">复制</button></div>
+        <pre class="p-body" id="p3">我的描述可能不专业。先指出它可能指哪 2–3 个问题，各给一个术语与区分标志。
+术语多选时优先给改变交付物的那些。
+再教我 8–10 个专家用词：每个一句大白话解释，并对应我描述中的哪一句。
+重写后的描述控制在 8 句内。
+最后给一句：用新术语向领导汇报怎么说。
+区分标志要给可观察的例子，不要抽象定义。
+术语给出处标准或通行用法，不要自造词。
+最后用这些术语重写我的任务描述，交我确认。</pre>
+        <p class="figcap"><b>何时用</b>：说不清专业名词时。先对齐词，再谈需求，返工少一半。</p>
+      </div>
+    </div>
+    <div class="row">
+      <figure class="zoomable chat" data-cap="整改后对照：先复述与追问，再给结论；同一张表不再随问法摇摆。" style="margin:0;flex:7">
+        <div class="c-cap"><span>整改后 · 对照</span><span>AFTER</span></div>
+        <div class="msg a"><span class="who">AI</span><span class="tx">复述：你要比较两组工作量，口径未定。选择题：按记录行数还是按不同工单号？<span class="good">推荐后者</span>。确认后：A 组 2 单、B 组 2 单，<span class="good">行数差异来自重复记录</span>。</span></div>
+      </figure>
+      <div class="card" style="flex:5">
+        <div class="cap"><span>为什么有效</span><span class="r">WHY</span></div>
+        <p>偏见来自“先给结论再找理由”。复述与追问把<b>口径决策前置</b>，模型没有机会顺着你的暗示编结论。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">组合</span>　P1 打头、P2 跟进、P3 补词；三卡都用完再进入起草。</span><span>16 / 22</span></div>
+</section>
+
+<!-- ============ 17 上下文污染 ============ -->
+<section class="slide" data-sec="整改" data-title="整改四：交接摘要换新窗">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">17 / 22</div></div>
+  <div class="s-head"><div class="kicker">整改四 · 对应失误三（上下文污染）</div><h2>带交接摘要换新窗，大白话确认</h2>
+    <p class="lead">长对话会把旧口径、旧项目悄悄带进新任务。<b>一个任务一个窗口；换项目必换窗</b>。来源：mattpocock/handoff、pstack/bro 与 guard-the-context-window。</p></div>
+  <div class="s-body">
+    <div class="g2 grow">
+      <div class="col">
+        <div class="prompt grow">
+          <div class="p-cap"><span class="t">提示词 P6 · 交接摘要 <span>HANDOFF ／ 换窗前发送</span></span><button class="copy-btn" data-for="#p6">复制</button></div>
+          <pre class="p-body" id="p6">把当前对话总结成交接摘要：目标、已确认的决策、未完成事项、已踩过的坑、下一步，500 字以内。
+超 500 字先砍背景。
+我会带着它开新窗口继续。不要重复文件里已有的正文，给文件路径即可。
+摘要末尾附：下一窗口第一句该问什么。
+未决事项写明卡在哪、等谁。
+踩过的坑写现象与绕法，不写情绪。
+模板：目标／已确认决策（附依据）／未决事项／踩过的坑／下一步／文件路径与版本。
+摘要列出涉及文件路径与当前版本。
+摘要开头注明时间，并提醒下一窗口：所有状态以当前文件为准，先核对再动手。</pre>
+        </div>
+        <div class="prompt">
+          <div class="p-cap"><span class="t">提示词 P7 · 大白话确认 <span>BRO ／ 听不懂时发送</span></span><button class="copy-btn" data-for="#p7">复制</button></div>
+          <pre class="p-body" id="p7">用大白话重述你上一条回复：不用术语与缩写，10 句以内，像给刚入职的同事讲清楚。
+讲不清楚的地方，说明你自己也没想清楚，先回去核实。</pre>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card grow">
+          <div class="cap"><span>换窗纪律 · 四条</span><span class="r">RULES</span></div>
+          <ul>
+            <li><b>一任务一窗</b>：可研、方案、公文各开各的，不混聊。</li>
+            <li><b>换项目必换窗</b>：旧项目的口径是污染源，不是资产。</li>
+            <li><b>摘要只写决策与坑</b>：正文在文件里，摘要给路径；避免二次传抄出错。</li>
+            <li><b>新窗先核对</b>：让 AI 先读摘要与文件、复述现状，再开工。</li>
+            <li><b>长输出进文件</b>：万字稿不贴对话，给路径；对话只留决策。</li>
+            <li><b>摘要也脱敏</b>：交接文档会离开原对话，敏感内容同样先替换。</li>
+            <li><b>旧窗归档</b>：换窗后旧对话只读留存，不再往里贴新材料。</li>
+          </ul>
+        </div>
+        <figure class="zoomable chat" data-cap="污染复原与整改：旧口径被默认沿用 vs 新窗先核对再动手。" style="margin:0">
+          <div class="c-cap"><span>污染 · 复原与整改</span><span>BEFORE / AFTER</span></div>
+          <div class="msg a"><span class="who">旧窗</span><span class="tx">已沿用上一项目口径。<span class="bad">（未询问）</span></span></div>
+          <div class="msg a"><span class="who">新窗</span><span class="tx">摘要收到。核对负荷表后确认：本项目为调度口径 86.4 MW，<span class="good">与旧项目不同，已改用新口径</span>。</span></div>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">信号</span>　回答开始引用“上一个项目”“之前那份”而你没提——立刻换窗。</span><span>17 / 22</span></div>
+</section>
+
+<!-- ============ 18 速查表 ============ -->
+<section class="slide" data-sec="整改" data-title="八张命令卡速查表">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　避坑与整改</div><div class="pg">18 / 22</div></div>
+  <div class="s-head"><div class="kicker">整改 · 一页速查</div><h2>八张命令卡：症状 ↔ 动作 ↔ 提示词</h2>
+    <p class="lead">八张卡对应八种症状；每行右侧按钮可直接复制对应提示词。</p></div>
+  <div class="s-body">
+    <div class="card grow">
+      <table class="tbl">
+        <thead><tr><th style="width:150px">命令卡</th><th style="width:250px">治什么症状</th><th style="width:230px">什么时候用</th><th>提示词</th><th style="width:64px">复制</th></tr></thead>
+        <tbody>
+          <tr><td><b>起手复述</b> IYW</td><td>理解跑偏、交付物不对</td><td>每个新任务第一句</td><td class="mono">P1</td><td><button class="copy-btn" data-for="#p1">复制</button></td></tr>
+          <tr><td><b>选择题追问</b> Grill</td><td>口径悬空、方案靠猜</td><td>起草前、决策未定时</td><td class="mono">P2</td><td><button class="copy-btn" data-for="#p2">复制</button></td></tr>
+          <tr><td><b>术语对齐</b> Reframe</td><td>描述不专业、词不达意</td><td>说不清专业名词时</td><td class="mono">P3</td><td><button class="copy-btn" data-for="#p3">复制</button></td></tr>
+          <tr><td><b>去套话五条</b> Unslop</td><td>防御性废话、万能结尾</td><td>成稿交付前、答非所问时</td><td class="mono">P4</td><td><button class="copy-btn" data-for="#p4">复制</button></td></tr>
+          <tr><td><b>验证溯源</b> Empirical</td><td>编造标准号、数据无出处</td><td>起草与交付前各一次</td><td class="mono">P5</td><td><button class="copy-btn" data-for="#p5">复制</button></td></tr>
+          <tr><td><b>交接摘要</b> Handoff</td><td>上下文污染、旧口径混入</td><td>换任务、换项目、长对话收尾</td><td class="mono">P6</td><td><button class="copy-btn" data-for="#p6">复制</button></td></tr>
+          <tr><td><b>大白话确认</b> Bro</td><td>术语堆砌、似懂非懂</td><td>听不懂回复时立刻发</td><td class="mono">P7</td><td><button class="copy-btn" data-for="#p7">复制</button></td></tr>
+          <tr><td><b>清单固化</b> Correct/No Prose</td><td>同一错误反复犯、规则写成长文</td><td>每次纠正 AI 之后</td><td class="mono">P8</td><td><button class="copy-btn" data-for="#p8">复制</button></td></tr>
+        </tbody>
+      </table>
+      <p class="src">组合示例：P1→P2→起草→P4→P5→P6；校对任务加 P10，小工具任务加 P13，文件删改加 P9，库内问答加 P14。</p>
+    </div>
+    <div class="row">
+      <div class="prompt" style="flex:8">
+        <div class="p-cap"><span class="t">提示词 P8 · 清单固化 <span>CORRECT / NO PROSE ／ 纠正之后发送</span></span><button class="copy-btn" data-for="#p8">复制</button></div>
+        <pre class="p-body" id="p8">把我反复强调的要求整理成清单：每条一句话、可检查（给检查方法或正反例），不写长篇文字。
+能固化成模板、脚本或校验规则的，直接给模板/脚本/规则，不要写成文字提醒。
+清单末尾注明版本号与更新日期。
+以后我每次纠正你，就把新规则补进这份清单，并删掉已经不可能再犯的旧条。</pre>
+      </div>
+      <div class="card accent" style="flex:4">
+        <div class="cap"><span>思想来源</span><span class="r">IDEA</span></div>
+        <p>pstack/correct：先靠结构与检查让错误犯不了，文字规则只留判断项；no-prose：能执行的就别写成散文。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">用法</span>　清单存在共享文档里，全组共用一份；谁纠正了 AI，谁补一条。</span><span>18 / 22</span></div>
+</section>
+
+<!-- ============ 19 分工与三步 ============ -->
+<section class="slide" data-sec="红线" data-title="人机分工与删改三步">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　边界与红线</div><div class="pg">19 / 22</div></div>
+  <div class="s-head"><div class="kicker">红线一 · 人机分工</div><h2>分工写清楚，删改走三步</h2></div>
+  <div class="s-body">
+    <div class="g2">
+      <div class="card">
+        <div class="cap"><span>人机分工表</span><span class="r">SPLIT</span></div>
+        <table class="tbl">
+          <thead><tr><th style="width:120px">AI 可以做</th><th style="width:120px">人必须做</th><th>不让 AI 做</th></tr></thead>
+          <tbody>
+            <tr><td>初稿、归类、对照核查</td><td>口径与来源裁决</td><td>替我定口径、替我签字</td></tr>
+            <tr><td>格式、标点、单位检查</td><td>抽查与销号</td><td>直接改原件、批量删除</td></tr>
+            <tr><td>小工具代码与自测样例</td><td>副本上真跑验收</td><td>对外发送、对外承诺</td></tr>
+            <tr><td>差异表、校对表、证据账</td><td>逐行确认后才放行</td><td>把“待核实”悄悄写进正文</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card accent">
+        <div class="cap"><span>文件删改三步 · 只读 → 复核 → 授权</span><span class="r">3-STEP</span></div>
+        <div class="steps vsteps">
+          <div class="step"><div class="nb">1</div><h4>只读</h4><p>只读指定文件，输出“现状摘要＋拟改清单（文件/位置/改法/理由）”，不动任何文件。</p></div>
+          <div class="step"><div class="nb">2</div><h4>复核</h4><p>人逐条确认清单；不确认的条目一律不执行。</p></div>
+          <div class="step"><div class="nb">3</div><h4>授权</h4><p>只执行已确认条目；执行后报告结果与回退方法（备份路径）。</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="row grow">
+      <div class="prompt" style="flex:7">
+        <div class="p-cap"><span class="t">提示词 P9 · 删改三步 <span>／ 任何涉及文件修改的任务第一句</span></span><button class="copy-btn" data-for="#p9">复制</button></div>
+        <pre class="p-body" id="p9">第一步只读：只读我指定的文件，列出“现状摘要＋拟改清单（文件／位置／改法／理由）”，不要改任何文件。
+第二步等我逐条确认；未确认条目不执行。
+第三步只执行已确认条目，先备份原件，执行后报告结果与回退方法。
+执行失败立即停下报告，不要自行重试或扩大范围。</pre>
+      </div>
+      <div class="card" style="flex:5">
+        <div class="cap"><span>与清单固化的关系</span><span class="r">LINK</span></div>
+        <p>三步规范本身就该进 P8 清单：<b>写成可检查的条目</b>（有没有备份路径？有没有未确认条目被执行？），而不是写在群公告里的一段话。</p>
+        <p style="margin-top:6px;font-size:12.5px">授权粒度到条：确认第 1、3 条就只执行第 1、3 条；“大概可以”不算授权。</p>
+        <p style="margin-top:5px">检查例：备份路径存在？未确认条目为零？回退方法写明？三项皆 yes 才放行。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">底线</span>　原件永远有备份；任何“一键清理”都先问：签字版在哪。</span><span>19 / 22</span></div>
+</section>
+
+<!-- ============ 20 脱敏红线 ============ -->
+<section class="slide" data-sec="红线" data-title="敏感数据：十秒脱敏再出门">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　边界与红线</div><div class="pg">20 / 22</div></div>
+  <div class="s-head"><div class="kicker">红线二 · 数据出门</div><h2>敏感数据：十秒脱敏再出门</h2>
+    <p class="lead">拿不准就按敏感处理。<b>先脱敏，再提问；渠道不对，脱敏也不发</b>。</p></div>
+  <div class="s-body">
+    <div class="g2w grow">
+      <div class="redline">
+        <h3>不进公网模型的五类内容</h3>
+        <ul>
+          <li><b>客户与项目真实名称</b>：单位全称、项目名、合同名。</li>
+          <li><b>坐标与路径</b>：站址坐标、线路路径、图纸编号。</li>
+          <li><b>运行与经营数据</b>：负荷、电量、造价、内部指标。</li>
+          <li><b>内部文号与意见</b>：发文字号、评审意见、会议纪要原文。</li>
+          <li><b>个人信息与凭据</b>：姓名电话、账号、密钥、印章签名。</li>
+        </ul>
+        <p style="font-size:12px;margin-top:7px;color:var(--secondary)">内部 / 私有化渠道能用什么，以本单位保密与信息化规定为准；本课不替代制度。</p>
+      </div>
+      <div class="col">
+        <div class="card grow">
+          <div class="cap"><span>十秒动作 · 四步</span><span class="r">10s</span></div>
+          <div class="steps vsteps">
+            <div class="step"><div class="nb">1</div><h4>换代号</h4><p>单位→“甲单位”，项目→“A 项目”；全文一致，别混用。</p></div>
+            <div class="step"><div class="nb">2</div><h4>改区间</h4><p>精确数字改区间或示例值，并注明“示例数据”。</p></div>
+            <div class="step"><div class="nb">3</div><h4>删标识</h4><p>删文号、印章、签名、水印、页眉单位名；截图先裁边。</p></div>
+            <div class="step"><div class="nb">4</div><h4>看渠道</h4><p>公网网页 / 个人 API / 内网私有化，三类渠道三套允许清单。</p></div>
+          </div>
+          <p style="margin-top:6px;font-size:12px">十秒做完仍拿不准：按敏感处理，走内网渠道或先问保密员。</p>
+        </div>
+        <div class="chips"><span class="chip hot">脱敏稿与原件分目录存放</span><span class="chip">映射表只留本地，不进对话</span><span class="chip">对外引用 AI 产出前再核一次密级</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">口诀</span>　名字换代号、数字改区间、标识全删掉、渠道先看好。</span><span>20 / 22</span></div>
+</section>
+
+<!-- ============ 21 选型口诀 ============ -->
+<section class="slide" data-sec="红线" data-title="工具选型：开关口诀">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　边界与红线</div><div class="pg">21 / 22</div></div>
+  <div class="s-head"><div class="kicker">红线三 · 选型与开关</div><h2>顺手的日常工具：选型矩阵与开关口诀</h2></div>
+  <div class="s-body">
+    <div class="motto">写文字问通用，查资料进库，跑数用脚本；<br><em>敏感留内网，长任务换窗，交付先验收。</em></div>
+    <div class="g2w2 grow">
+      <div class="card">
+        <div class="cap"><span>选型矩阵 · 按活选台子</span><span class="r">MATRIX</span></div>
+        <table class="tbl">
+          <thead><tr><th style="width:110px">活</th><th>顺手工具</th><th style="width:190px">开关提示</th></tr></thead>
+          <tbody>
+            <tr><td><b>起草改写</b></td><td>DeepSeek / 通义 / Kimi / 豆包 任一顺手者</td><td>开：初稿与改写；关：定口径</td></tr>
+            <tr><td><b>资料问答</b></td><td>ima / Cherry Studio 知识库；本地向量库</td><td>开：带出处问；关：无出处答</td></tr>
+            <tr><td><b>小工具</b></td><td>Cursor / Trae / Claude Code；编辑器插件</td><td>开：副本试跑；关：直改原件</td></tr>
+            <tr><td><b>专业计算</b></td><td>光明电力大模型 / 本单位行业平台</td><td>开：专业任务；关：当通用聊天用</td></tr>
+            <tr><td><b>敏感材料</b></td><td>内网 / 私有化部署渠道（按单位规定）</td><td>开：制度允许；关：公网上传</td></tr>
+            <tr><td><b>格式校对</b></td><td>通用模型＋P10；规则脚本互核</td><td>开：成稿查错；关：改观点口径</td></tr>
+          </tbody>
+        </table>
+        <p class="src">清单每月更新一次：下架停维护的工具，补进新验证过的顺手工具。</p>
+      </div>
+      <div class="col">
+        <div class="card grow">
+          <div class="cap"><span>开关清单 · 贴对话框边上</span><span class="r">ON/OFF</span></div>
+          <ul>
+            <li><b>开</b>：初稿、归类、对照核查、格式校对、小工具、差异表。</li>
+            <li><b>关</b>：口径裁决、敏感原始数据、对外发送与签字、最终数字确认。</li>
+            <li><b>换</b>：换项目换窗；答非所问换问法；两次修不好换工具或换人核。</li>
+            <li><b>记</b>：每次任务记工具与提示词版本，复现与交接都靠它。</li>
+            <li><b>开关不是永久</b>：每月随新工具与新制度重评一次。</li>
+            <li><b>拿不准就关</b>：宁可少一次提效，不越一次红线。</li>
+            <li><b>工具坏了先回退</b>：保留上一个可用版本与问法。</li>
+            <li><b>先问验得了吗</b>：验收不了的活，再快也不用。</li>
+          </ul>
+        </div>
+        <div class="quote" style="font-size:13.5px">工具是顺手的锤子，不是签字的笔。<span class="who">选型只看一条：这件活它做得稳不稳、验得了验不了</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">不追新</span>　同一问法在两个模型上各跑一次，留更稳的那个；别为榜单换工具。</span><span>21 / 22</span></div>
+</section>
+
+<!-- ============ 22 收尾 ============ -->
+<section class="slide" data-sec="收尾" data-title="散会后的 30 天行动清单">
+  <div class="chrome"><div class="sec"><b>AI 实操手册</b>　／　收尾</div><div class="pg">22 / 22</div></div>
+  <div class="s-head"><div class="kicker">收尾 · 带得走的动作</div><h2>散会后的 30 天行动清单</h2></div>
+  <div class="s-body">
+    <div class="g3">
+      <div class="card"><div class="cap"><span>本周 · 三件小事</span><span class="r">WEEK 1</span></div>
+        <ul>
+          <li>建<b>一个库</b>：往年方案＋现行标准进目录，配 P14 问法。</li>
+          <li>存<b>三张卡</b>：P1 起手复述、P5 验证溯源、P10 校对。</li>
+          <li>跑<b>一个小工具</b>：JSON 格式化或三线表 VBA，副本验收。</li>
+        </ul></div>
+      <div class="card"><div class="cap"><span>本月 · 一个完整流程</span><span class="r">MONTH 1</span></div>
+        <ul>
+          <li>挑一份方案走<b>差异表流程</b>：表签字后才起草。</li>
+          <li>成稿过<b>两道查</b>：P10 校对＋跨章数字互核。</li>
+          <li>把踩到的坑补进<b>组内 P8 清单</b>，共享一份。</li>
+        </ul></div>
+      <div class="card accent"><div class="cap"><span>每次交付 · 三道关</span><span class="r">EVERY TIME</span></div>
+        <ul>
+          <li><b>来源关</b>：每条事实能打开原文。</li>
+          <li><b>数字关</b>：口径标明、跨章互核通过。</li>
+          <li><b>口径关</b>：待核实清单销号后才签字。</li>
+        </ul></div>
+    </div>
+    <div class="row grow">
+      <div class="card dark" style="flex:7;justify-content:center">
+        <div class="cap"><span>一句话带走</span><span class="r">TAKEAWAY</span></div>
+        <p style="font-family:var(--font-serif);font-size:19px;line-height:1.7;color:#efe4cf">把 AI 当一位<b style="color:#eda679">动作快、但需要复核的新同事</b>：任务说清楚、出处要拿到、产出查一遍。问法与清单都在课里，复制就能用。</p>
+        <ul style="margin-top:10px">
+          <li>常见问一：模型答错了算谁的？——算签字人的；所以验收动作不能省。</li>
+          <li>常见问二：要不要等内网平台？——不等；脱敏后的通用活今天就能干。</li>
+          <li>常见问三：提示词谁维护？——全组一份共享清单，谁纠正谁补条。</li>
+          <li>常见问四：离线怎么放？浏览器打开本文件即可，无需网络与安装。</li>
+          <li>常见问五：课后再看哪里？第 18 页速查表与本页行动清单。</li>
+          <li>常见问六：领导问数据安全？答第 20 页三件套：脱敏、渠道、制度。</li>
+        </ul>
+      </div>
+      <div class="col" style="flex:5">
+        <div class="card grow">
+          <div class="cap"><span>答疑与资料</span><span class="r">Q&amp;A</span></div>
+          <p style="font-size:12px;line-height:1.7">仓库：github.com/atalanta0505/FairyReport · github.com/sanwudazhiyuan/-bid-analysis · github.com/William-GuoWei/ProposalLLM · github.com/backnotprop/pstack · github.com/mattpocock/skills<br>报道：国家电网 2024-12-19 发布；中国电力新闻网 2026-07-17（WAIC）；国网西北分部 2025-02-24。<br>版式参照：Buildlee/ai-work-sharing v2.1。</p>
+          <p style="margin-top:5px;font-size:12px">本课件单文件离线：拷走即用；课内提示词均可一键复制，欢迎迭代。</p>
+          <p style="margin-top:5px;font-size:12px">反馈通道：坑与提示词改进发共享文档，按月汇总进课件下一版。</p>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span><span class="k">谢谢</span>　欢迎把你们踩过的坑补进清单——这份课件下次迭代就靠它。</span><span>22 / 22</span></div>
+</section>
+
+</div></div>
+
+<div id="progress"></div>
+<div id="hint">
+  <span><span class="ppt-key">← →</span> 翻页</span><span class="sep">·</span>
+  <button id="btn-prev">上一页</button><button id="btn-next">下一页</button><span class="sep">·</span>
+  <button id="btn-ov"><span class="ppt-key">ESC</span> 总览</button><span class="sep">·</span>
+  <button id="btn-pr"><span class="ppt-key">P</span> 演讲模式</button><span class="sep">·</span>
+  <button id="btn-static"><span class="ppt-key">B</span> 静态</button><span class="sep">·</span>
+  <span>图片点击放大 · 提示词一键复制</span>
+</div>
+
+<div id="overview"><h5>全局总览 · 点击跳转<span>ESC 关闭</span></h5><div id="ovgrid"></div></div>
+
+<div id="presenter">
+  <div class="p-top"><b>演讲者模式</b><span>总时长 30:00</span></div>
+  <div id="timer">30:00</div>
+  <div class="t-sub" id="t-sub">页内已用 00:00</div>
+  <div class="t-btns"><button id="t-toggle">开始计时</button><button id="t-reset">重置</button></div>
+  <div class="blk"><div class="h">本页要点</div><div class="c" id="p-note"></div></div>
+  <div class="blk"><div class="h">下一页</div><div class="c" id="pnext"></div></div>
+  <div class="blk"><div class="h">进度</div><div class="c" id="p-prog"></div></div>
+</div>
+
+<div id="lightbox"><div id="lb-box"><button id="lb-close">关闭 ESC</button><div id="lb-content"></div><div id="lb-cap"></div></div></div>
+
+<script id="notes" type="application/json">
+[
+ {
+  "s": 30,
+  "n": "本课把 AI 定位为顺手的干活工具：30 分钟覆盖提问方法、整改策略、避坑动作、合规红线与提效小工具；业务背景为可研、方案、公文校对，不铺陈电力专业细节。"
+ },
+ {
+  "s": 80,
+  "n": "六年节点：2022 对话进入公众视野、2023 百模大战、2024 多模态与行业模型、2025 推理普及与 Agent、2026 生态并存。结论：模型不稀缺，稀缺的是知道问什么、怎么验收；按活选台子：通用、知识库、编码工作台、行业模型。"
+ },
+ {
+  "s": 70,
+  "n": "三笔账：读 100 页招标文件人工 2–4 小时对结构化提取 5–10 分钟；规则查错比肉眼稳定；不会代码也能得到能跑的小工具。课程范围：问法、整改、避坑、红线；四个流程均带验收动作。"
+ },
+ {
+  "s": 110,
+  "n": "光明电力大模型 2024-12-19 发布，国内首个千亿级多模态电力行业大模型；2025-02 融合 DeepSeek；WAIC 2026 披露日调用百万次、省级日前负荷预测精度 98.18%、单断面潮流小于 20 毫秒。三层分工：行业模型管专业计算、通用模型管文字组织、人管出处口径签字。"
+ },
+ {
+  "s": 120,
+  "n": "三个仓库的共性做法：FairyReport 骨架先锁、跨章数字互核；-bid-analysis 结论锚定原文、抑制投机措辞；ProposalLLM 先表后文、先复用后生成。共性五步：锁骨架→出结构化表→人工确认→分章生成→互核导出；确认在生成之前。"
+ },
+ {
+  "s": 80,
+  "n": "pstack 与 mattpocock/skills 把经验固化为短命令与清单：复述、追问、对齐、去套话、溯源、交接、大白话、清单固化。本课将其思想译成中文提示词，按失误配卡、可组合成流程。"
+ },
+ {
+  "s": 100,
+  "n": "可研材料归类三道关：来源关分签字版与过程版；数字关抽表带口径与页码；口径关由人标死哪些数字能进正文。AI 的归类表是索引不是结论；抽 3 行对照原文后才放行。"
+ },
+ {
+  "s": 80,
+  "n": "知识库命中率＝提问中有出处的比例，像库存一样管理：进货、建库、带出处问、每月盘点标废。库内问答只从库中答、库中无标待补、冲突列两版交人裁决。"
+ },
+ {
+  "s": 100,
+  "n": "往年方案复用纪律：差异表没签字，正文一个字不写。差异表五列：章节／旧写法／本项目变化／依据来源／处理；照用行也查旧依据是否废止；新写章节单独标注。"
+ },
+ {
+  "s": 180,
+  "n": "成稿校对只查错不改风格：错别字、病句、标点、单位、序号层级、公文要素；输出位置／原文／建议／依据四列表，未见问题写未见问题，不确定标待人工确认。现场演示用脱敏样稿逐行对照原文核表。"
+ },
+ {
+  "s": 80,
+  "n": "小工具问法三件事：给样例输入输出、要求能跑加自测、先在副本上跑。验收三问：能跑吗、自测过吗、碰原件吗；批量改名或删除先打印预览。"
+ },
+ {
+  "s": 80,
+  "n": "两个例子：JSON 脚本的报错行列即校验报告，可进批处理；Excel 三线表 VBA 先 Ctrl+T 建表、在副本工作簿运行。修工具最快的问法：把报错与现象原样贴回。"
+ },
+ {
+  "s": 50,
+  "n": "三类失误：防御性废话掩盖真缺口；编造伤可信度与合规；顺偏见与上下文污染让错口径悄悄进成稿、最难发现。第 14–17 页逐类给出整改动作与提示词。"
+ },
+ {
+  "s": 80,
+  "n": "去套话五条：删推测修饰、删空洞归属、删聊天客套、删万能结尾、一句一意主动语态。执行先删后补，补只允许事实与数字；清单同样用于自查自己的稿子。"
+ },
+ {
+  "s": 80,
+  "n": "验证先行与原文溯源：交付前真跑真查真打开；数字带文件名加页码、标准带编号加条款；核不了的标待核实单独列；证据账四列决策／理由／证据指针／结果。挂起不是失败，混进正文才是事故。"
+ },
+ {
+  "s": 80,
+  "n": "起手三卡：P1 复述暴露理解偏差、P2 选择题追问把决策留给人、P3 术语对齐先对齐词再谈需求。口径决策前置，模型没有机会顺着暗示编结论。"
+ },
+ {
+  "s": 70,
+  "n": "上下文污染整改：一任务一窗、换项目必换窗；交接摘要只写决策与坑、给路径不抄正文；新窗先核对再开工；听不懂立即发大白话确认。"
+ },
+ {
+  "s": 50,
+  "n": "八卡速查：症状↔动作↔提示词编号；组合示例 P1→P2→起草→P4→P5→P6，校对加 P10、小工具加 P13、文件删改加 P9、库内问答加 P14。清单全组共用一份，谁纠正谁补条。"
+ },
+ {
+  "s": 80,
+  "n": "人机分工：AI 做初稿、归类、对照核查、格式、小工具；人做口径、来源、抽查、签字；不让 AI 定口径、改原件、对外发送。文件删改三步只读→复核→授权，授权粒度到条，备份与回退是硬要求。"
+ },
+ {
+  "s": 70,
+  "n": "敏感数据十秒脱敏：名字换代号、数字改区间、标识全删掉、渠道先看好；五类内容不进公网：真实名称、坐标路径、运行数据、内部文号、个人凭据。内部渠道以本单位制度为准。"
+ },
+ {
+  "s": 70,
+  "n": "选型口诀：写文字问通用、查资料进库、跑数用脚本、敏感留内网、长任务换窗、交付先验收。开：初稿归类核查校对小工具；关：口径裁决、敏感原始数据、对外发送、最终数字确认。"
+ },
+ {
+  "s": 60,
+  "n": "30 天清单：本周建一个库、存三张卡、跑一个小工具；本月走一份方案的差异表流程；每次交付三道关来源／数字／口径。一句话：把 AI 当动作快但需要复核的新同事。"
+ }
+]
+</script>
+
+<script>
+(function(){
+"use strict";
+var slides = Array.prototype.slice.call(document.querySelectorAll('#stage > .slide'));
+var N = slides.length;
+var NOTES = JSON.parse(document.getElementById('notes').textContent);
+var cur = 0, ovOn = false, prOn = false, lbOn = false;
+var stage = document.getElementById('stage');
+var TOTAL = 1800;
+var remain = TOTAL, running = false, started = false, lastTick = 0, pageStart = 0, pageUsed = 0;
+
+function pad(n){ return (n<10?'0':'')+n; }
+function fmt(s){ s=Math.max(0,Math.round(s)); return pad(Math.floor(s/60))+':'+pad(s%60); }
+
+function layout(){
+  var w = window.innerWidth - (prOn?348:0);
+  var h = window.innerHeight - 34;
+  var sc = Math.min(w/1280, h/720);
+  stage.style.transform = 'scale('+sc+')';
+  document.getElementById('deck').style.paddingRight = (prOn?348:0)+'px';
+}
+function show(i, push){
+  cur = Math.max(0, Math.min(N-1, i));
+  slides.forEach(function(s,k){ s.classList.toggle('on', k===cur); });
+  document.getElementById('progress').style.width = ((cur+1)/N*100)+'%';
+  if(push!==false){ try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){} }
+  pageStart = performance.now(); pageUsed = 0;
+  renderPresenter();
+  if(ovOn) markOv();
+}
+function next(){ show(cur+1); } function prev(){ show(cur-1); }
+
+/* 总览 */
+var ov = document.getElementById('overview'), ovgrid = document.getElementById('ovgrid');
+function buildOv(){
+  ovgrid.innerHTML='';
+  slides.forEach(function(s,k){
+    var t = document.createElement('div'); t.className='ovtile'; t.dataset.i=k;
+    var win = document.createElement('div'); win.className='win';
+    var c = s.cloneNode(true); c.classList.add('on'); c.removeAttribute('id');
+    win.appendChild(c);
+    var lb = document.createElement('div'); lb.className='lb';
+    lb.innerHTML = '<b>'+pad(k+1)+'</b><span>'+s.dataset.title+'</span>';
+    t.appendChild(win); t.appendChild(lb);
+    t.addEventListener('click', function(){ closeOv(); show(k); });
+    ovgrid.appendChild(t);
+    requestAnimationFrame(function(){
+      var sc = win.clientWidth/1280;
+      c.style.transform='scale('+sc+')';
+    });
+  });
+}
+function markOv(){
+  Array.prototype.forEach.call(ovgrid.children, function(t,k){ t.classList.toggle('cur', k===cur); });
+}
+function openOv(){ if(!ovgrid.children.length) buildOv(); ovOn=true; ov.classList.add('on'); markOv(); }
+function closeOv(){ ovOn=false; ov.classList.remove('on'); }
+
+/* 演讲者 */
+var pr = document.getElementById('presenter');
+function renderPresenter(){
+  var n = NOTES[cur]||{s:0,n:''};
+  document.getElementById('p-note').textContent = n.n;
+  var nx = slides[cur+1];
+  document.getElementById('pnext').innerHTML = nx ? ('<b>'+pad(cur+2)+'　'+nx.dataset.title+'</b>') : '已是最后一页：收尾与答疑。';
+  document.getElementById('p-prog').textContent = '第 '+(cur+1)+' / '+N+' 页 · 已用 '+fmt(TOTAL-remain)+' / 30:00';
+  tickRender();
+}
+function tickRender(){
+  var t = document.getElementById('timer');
+  t.textContent = fmt(remain);
+  t.classList.toggle('warn', remain<=300);
+  var n = NOTES[cur]||{s:0};
+  document.getElementById('t-sub').textContent = '页内已用 '+fmt(pageUsed)+(remain<=0?' · 时间到':'');
+  document.getElementById('t-toggle').textContent = running?'暂停':'继续计时';
+  if(!started) document.getElementById('t-toggle').textContent='开始计时';
+}
+function tick(){
+  var now = performance.now();
+  if(running){ remain -= (now-lastTick)/1000; pageUsed += (now-lastTick)/1000; if(remain<0) remain=0; }
+  lastTick = now;
+  tickRender();
+}
+setInterval(tick, 250);
+function openPr(){ prOn=true; pr.classList.add('on'); layout(); renderPresenter();
+  if(!started){ started=true; running=true; lastTick=performance.now(); } }
+function closePr(){ prOn=false; pr.classList.remove('on'); layout(); }
+document.getElementById('t-toggle').addEventListener('click', function(){
+  if(!started){ started=true; running=true; lastTick=performance.now(); }
+  else running=!running;
+  tickRender();
+});
+document.getElementById('t-reset').addEventListener('click', function(){
+  remain=TOTAL; pageUsed=0; pageStart=performance.now(); started=false; running=false; tickRender();
+});
+
+/* 放大 */
+var lb = document.getElementById('lightbox'), lbContent = document.getElementById('lb-content');
+function openLb(node){
+  lbContent.innerHTML='';
+  var c = node.cloneNode(true);
+  c.classList.remove('zoomable');
+  c.style.margin='0';
+  lbContent.appendChild(c);
+  document.getElementById('lb-cap').textContent = node.dataset.cap || node.dataset.title || '';
+  lbOn=true; lb.classList.add('on');
+  requestAnimationFrame(function(){
+    var box = document.getElementById('lb-box');
+    var inner = c;
+    var natW = inner.scrollWidth||900, natH = inner.scrollHeight||500;
+    var sc = Math.min((window.innerWidth*0.86)/natW, (window.innerHeight*0.78)/natH, 2.2);
+    if(sc>1.02){ inner.style.transform='scale('+sc+')'; inner.style.transformOrigin='top left';
+      inner.style.width=natW+'px'; box.style.width=(natW*sc+44)+'px'; }
+  });
+}
+function closeLb(){ lbOn=false; lb.classList.remove('on'); }
+document.getElementById('lb-close').addEventListener('click', closeLb);
+lb.addEventListener('click', function(e){ if(e.target===lb) closeLb(); });
+document.addEventListener('click', function(e){
+  var z = e.target.closest ? e.target.closest('.zoomable') : null;
+  if(z && !e.target.closest('.copy-btn')){ openLb(z); }
+});
+
+/* 复制 */
+function copyText(txt, btn){
+  function done(ok){
+    var old = btn.textContent;
+    btn.textContent = ok?'已复制 ✓':'复制失败';
+    btn.classList.toggle('done', ok);
+    setTimeout(function(){ btn.textContent=old; btn.classList.remove('done'); },1400);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){done(true);}, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done(ok);
+  }
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.copy-btn') : null;
+  if(!b) return;
+  e.stopPropagation();
+  var target = document.querySelector(b.dataset.for);
+  if(target) copyText(target.innerText, b);
+});
+
+/* 键盘 */
+document.addEventListener('keydown', function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea') return;
+  var k=e.key;
+  if(k==='Escape'){ if(lbOn){closeLb();} else if(ovOn){closeOv();} else {openOv();} e.preventDefault(); return; }
+  if(lbOn) return;
+  if(k==='p'||k==='P'){ prOn?closePr():openPr(); e.preventDefault(); return; }
+  if(k==='b'||k==='B'){ document.body.classList.toggle('static'); e.preventDefault(); return; }
+  if(ovOn){
+    if(k==='ArrowRight'||k==='ArrowDown'){ show(cur+1); markOv(); e.preventDefault(); return; }
+    if(k==='ArrowLeft'||k==='ArrowUp'){ show(cur-1); markOv(); e.preventDefault(); return; }
+    if(k==='Enter'){ closeOv(); e.preventDefault(); return; }
+    return;
+  }
+  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){ next(); e.preventDefault(); }
+  else if(k==='ArrowLeft'||k==='PageUp'){ prev(); e.preventDefault(); }
+  else if(k==='Home'){ show(0); e.preventDefault(); }
+  else if(k==='End'){ show(N-1); e.preventDefault(); }
+});
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-ov').addEventListener('click', function(){ ovOn?closeOv():openOv(); });
+document.getElementById('btn-pr').addEventListener('click', function(){ prOn?closePr():openPr(); });
+document.getElementById('btn-static').addEventListener('click', function(){ document.body.classList.toggle('static'); });
+window.addEventListener('resize', function(){ layout(); if(ovOn) buildOv(), markOv(); });
+window.addEventListener('hashchange', function(){ var h=parseInt((location.hash||'').replace('#',''),10); if(!isNaN(h)) show(h-1,false); });
+
+var h = parseInt((location.hash||'').replace('#',''),10);
+show(isNaN(h)?0:h-1, false);
+layout();
+lastTick = performance.now();
+})();
+</script>
+</body>
+</html>
